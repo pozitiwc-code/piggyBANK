@@ -3,24 +3,28 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>🐷 Piggy Bank — мультипользовательский</title>
+<title>🐷 Piggy Bank</title>
 <style>
   :root{
     --pink:#ff6b9d; --pink-2:#ff9a76; --gold:#ffd166;
     --text:#f5eef8; --muted:#a99fb8;
     --green:#4ade80; --red:#f87171;
     --border:rgba(255,255,255,.1); --card:rgba(255,255,255,.05);
+    --nav-bg:rgba(26, 18, 38, 0.95);
   }
   *{box-sizing:border-box;margin:0;padding:0}
   body{
     font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
     background:radial-gradient(circle at 20% 0%,#3a1d4d 0%,#1a1226 45%,#0f0a17 100%);
     background-attachment:fixed;min-height:100vh;color:var(--text);
-    display:flex;justify-content:center;padding:24px 16px 64px;-webkit-font-smoothing:antialiased;
+    display:flex;justify-content:center;-webkit-font-smoothing:antialiased;
   }
-  .app{width:100%;max-width:480px}
-  .screen{display:flex;flex-direction:column;gap:16px;animation:fade .25s ease}
+  
+  .app{width:100%;max-width:480px;display:flex;flex-direction:column;min-height:100vh;position:relative;padding-bottom:70px}
+  
+  .screen{display:flex;flex-direction:column;gap:16px;padding:24px 16px;animation:fade .25s ease;flex:1}
   @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  
   .logo{font-size:64px;text-align:center;line-height:1;filter:drop-shadow(0 8px 24px rgba(255,107,157,.4))}
   h1{text-align:center;font-size:32px;font-weight:800;
     background:linear-gradient(135deg,var(--pink),var(--gold));
@@ -28,10 +32,12 @@
   .rate-badge{text-align:center;color:var(--muted);font-size:14px}
   .rate-badge b{color:var(--gold)}
   .card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:20px;backdrop-filter:blur(12px)}
+  
   .tabs{display:flex;gap:4px;margin-bottom:16px;background:rgba(0,0,0,.3);padding:4px;border-radius:12px}
   .tab{flex:1;padding:10px;border:0;background:transparent;color:var(--muted);
     border-radius:9px;cursor:pointer;font-size:14px;font-weight:600;transition:.2s;font-family:inherit}
   .tab.active{background:linear-gradient(135deg,var(--pink),var(--pink-2));color:#fff}
+  
   form{display:flex;flex-direction:column;gap:10px}
   input{padding:13px 14px;border-radius:12px;border:1px solid var(--border);
     background:rgba(0,0,0,.3);color:var(--text);font-size:15px;outline:none;transition:.2s;font-family:inherit}
@@ -39,6 +45,7 @@
   input:focus{border-color:var(--pink);box-shadow:0 0 0 3px rgba(255,107,157,.15)}
   input[type=number]::-webkit-outer-spin-button,
   input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  
   .btn{padding:13px;border-radius:12px;border:0;font-size:15px;font-weight:600;cursor:pointer;transition:.15s;font-family:inherit}
   .btn:active{transform:scale(.98)}
   .btn.primary{background:linear-gradient(135deg,var(--pink),var(--pink-2));color:#fff;
@@ -46,13 +53,12 @@
   .btn.primary:disabled{opacity:.55;cursor:not-allowed;box-shadow:none}
   .msg{font-size:14px;text-align:center;min-height:20px;margin-top:12px;line-height:1.4}
   .msg.error{color:var(--red)} .msg.ok{color:var(--green)}
-  .topbar{display:flex;justify-content:space-between;align-items:center}
+  
+  .topbar{display:flex;justify-content:space-between;align-items:center;padding:16px 16px 0}
   .who{display:flex;align-items:center;gap:10px;font-weight:700}
   .who .avatar{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;
     background:linear-gradient(135deg,var(--pink),var(--pink-2));font-size:16px;text-transform:uppercase}
-  .logout{background:transparent;border:1px solid var(--border);color:var(--muted);
-    padding:8px 14px;border-radius:10px;cursor:pointer;font-size:13px;font-family:inherit;transition:.2s}
-  .logout:hover{border-color:var(--red);color:var(--red)}
+  
   .balance-card{background:linear-gradient(135deg,rgba(255,107,157,.22),rgba(255,209,102,.12));
     border:1px solid rgba(255,107,157,.3)}
   .balance-label{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px}
@@ -60,9 +66,11 @@
     background:linear-gradient(135deg,#fff,var(--gold));
     -webkit-background-clip:text;background-clip:text;color:transparent}
   .balance-usd{color:var(--muted);font-size:14px}
+  
   .section-title{font-size:12px;text-transform:uppercase;letter-spacing:1.5px;
     color:var(--muted);margin-bottom:14px;font-weight:600}
-  .history{list-style:none;display:flex;flex-direction:column;gap:8px;max-height:340px;overflow-y:auto}
+    
+  .history{list-style:none;display:flex;flex-direction:column;gap:8px;max-height:400px;overflow-y:auto}
   .history::-webkit-scrollbar{width:6px}
   .history::-webkit-scrollbar-thumb{background:rgba(255,255,255,.15);border-radius:3px}
   .tx{display:flex;align-items:center;gap:12px;padding:11px 12px;background:rgba(0,0,0,.25);border-radius:12px}
@@ -78,21 +86,12 @@
   [hidden]{display:none !important}
 
   /* --- СТИЛИ ДЛЯ КАРТЫ --- */
-  .bank-card-container {
-    perspective: 1000px;
-    margin-bottom: 10px;
-  }
+  .bank-card-container { perspective: 1000px; margin-bottom: 10px; }
   .bank-card {
     background: linear-gradient(135deg, #2a1b38, #4a2040);
-    border-radius: 16px;
-    padding: 20px;
-    color: #fff;
-    position: relative;
-    overflow: hidden;
-    border: 1px solid rgba(255,255,255,0.1);
-    box-shadow: 0 10px 30px -10px rgba(0,0,0,0.5);
-    cursor: pointer;
-    transition: transform 0.1s;
+    border-radius: 16px; padding: 20px; color: #fff; position: relative; overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 10px 30px -10px rgba(0,0,0,0.5);
+    cursor: pointer; transition: transform 0.1s;
   }
   .bank-card:active { transform: scale(0.98); }
   .bank-card::before {
@@ -107,15 +106,39 @@
   .bc-bottom { display: flex; justify-content: space-between; align-items: flex-end; }
   .bc-label { font-size: 9px; color: #a99fb8; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 3px; }
   .bc-value { font-size: 14px; text-transform: uppercase; font-weight: 600; letter-spacing: 1px; transition: filter 0.3s; }
-  
-  /* Размытие (секретность) */
   .bc-number.blurred, .bc-value.blurred { filter: blur(5px); }
-  .bank-card:hover .bc-number.blurred, .bank-card:hover .bc-value.blurred { filter: blur(0); } /* Показ при наведении на ПК */
+  .bank-card:hover .bc-number.blurred, .bank-card:hover .bc-value.blurred { filter: blur(0); }
+
+  /* --- НИЖНЯЯ НАВИГАЦИЯ --- */
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: var(--nav-bg); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    border-top: 1px solid var(--border); display: flex; justify-content: center;
+    padding: 10px 0 calc(10px + env(safe-area-inset-bottom)); z-index: 100;
+  }
+  .nav-container { display: flex; width: 100%; max-width: 480px; justify-content: space-around; }
+  .nav-item {
+    background: transparent; border: 0; color: var(--muted); cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    font-family: inherit; font-size: 11px; font-weight: 600; transition: .2s;
+    padding: 8px 16px; border-radius: 12px;
+  }
+  .nav-item.active { color: var(--pink); }
+  .nav-icon { font-size: 20px; line-height: 1; }
+
+  /* Стили для профиля */
+  .profile-info { display: flex; flex-direction: column; gap: 12px; margin-top: 10px; }
+  .profile-row { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--border); }
+  .profile-label { color: var(--muted); font-size: 14px; }
+  .profile-value { font-weight: 600; }
+  .btn-logout { background: rgba(248, 113, 113, 0.1); color: var(--red); border: 1px solid rgba(248, 113, 113, 0.3); margin-top: 20px; }
+  .btn-logout:hover { background: rgba(248, 113, 113, 0.2); }
 </style>
 </head>
 <body>
 <div class="app">
 
+  <!-- ================= ЭКРАН АВТОРИЗАЦИИ ================= -->
   <section id="auth-screen" class="screen">
     <div class="logo">🐷</div>
     <h1>Piggy Bank</h1>
@@ -144,75 +167,107 @@
     </div>
   </section>
 
+  <!-- ================= ЛИЧНЫЙ КАБИНЕТ ================= -->
   <section id="dash-screen" class="screen" hidden>
+    
     <div class="topbar">
       <div class="who">
         <div class="avatar" id="avatar">?</div>
         <span id="me">—</span>
       </div>
-      <button class="logout" id="logout-btn" type="button">Выйти</button>
     </div>
 
-    <div class="card balance-card">
-      <div class="balance-label">Баланс</div>
-      <div class="balance-value"><span id="balance">0</span> <span style="font-size:24px">пят.</span></div>
-      <div class="balance-usd" id="balance-usd">≈ 0 $</div>
-    </div>
-
-    <!-- БЛОК: ВИРТУАЛЬНАЯ КАРТА -->
-    <div class="card">
-      <div class="section-title">Моя карта</div>
-      
-      <!-- Если карты нет -->
-      <div id="no-card-block">
-        <p style="color:var(--muted); font-size:14px; margin-bottom:15px;">У вас еще нет карты Piggy Bank. Выпустите её, чтобы получить реквизиты для переводов.</p>
-        <button class="btn primary" id="gen-card-btn" type="button">Выпустить карту</button>
+    <!-- РАЗДЕЛ 1: ГЛАВНЫЙ -->
+    <div id="view-main" class="view">
+      <div class="card balance-card">
+        <div class="balance-label">Баланс</div>
+        <div class="balance-value"><span id="balance">0</span> <span style="font-size:24px">пят.</span></div>
+        <div class="balance-usd" id="balance-usd">≈ 0 $</div>
       </div>
 
-      <!-- Если карта есть -->
-      <div id="has-card-block" hidden>
-        <div class="bank-card-container">
-          <div class="bank-card" id="bank-card" title="Нажмите, чтобы показать/скрыть реквизиты">
-            <div class="bc-header">
-              <span>PIGGY BANK</span>
-              <span>🐷</span>
-            </div>
-            <div class="bc-number blurred" id="bc-number">**** **** **** ****</div>
-            <div class="bc-bottom">
-              <div>
-                <div class="bc-label">Card Holder</div>
-                <div class="bc-value" id="bc-holder">USERNAME</div>
-              </div>
-              <div>
-                <div class="bc-label">Expires</div>
-                <div class="bc-value blurred" id="bc-expiry">MM/YY</div>
-              </div>
-              <div>
-                <div class="bc-label">CVV</div>
-                <div class="bc-value blurred" id="bc-cvv">***</div>
+      <div class="card">
+        <div class="section-title">Моя карта</div>
+        <div id="no-card-block">
+          <p style="color:var(--muted); font-size:14px; margin-bottom:15px;">У вас еще нет карты Piggy Bank.</p>
+          <button class="btn primary" id="gen-card-btn" type="button">Выпустить карту</button>
+        </div>
+        <div id="has-card-block" hidden>
+          <div class="bank-card-container">
+            <div class="bank-card" id="bank-card" title="Нажмите, чтобы показать реквизиты">
+              <div class="bc-header"><span>PIGGY BANK</span><span>🐷</span></div>
+              <div class="bc-number blurred" id="bc-number">**** **** **** ****</div>
+              <div class="bc-bottom">
+                <div><div class="bc-label">Card Holder</div><div class="bc-value" id="bc-holder">USERNAME</div></div>
+                <div><div class="bc-label">Expires</div><div class="bc-value blurred" id="bc-expiry">MM/YY</div></div>
+                <div><div class="bc-label">CVV</div><div class="bc-value blurred" id="bc-cvv">***</div></div>
               </div>
             </div>
           </div>
+          <p style="font-size:12px; color:var(--muted); text-align:center; margin-top:8px;">Нажмите на карту, чтобы показать реквизиты</p>
         </div>
-        <p style="font-size:12px; color:var(--muted); text-align:center; margin-top:8px;">Нажмите на карту, чтобы показать реквизиты</p>
       </div>
     </div>
 
-    <div class="card">
-      <div class="section-title">Перевод пятоков</div>
-      <form id="transfer-form">
-        <input name="recipient" placeholder="Логин получателя" required maxlength="20">
-        <input name="amount" type="number" placeholder="Сумма (пятоков)" required min="1" step="1">
-        <button class="btn primary" type="submit">Перевести</button>
-      </form>
-      <p id="transfer-msg" class="msg"></p>
+    <!-- РАЗДЕЛ 2: ПЛАТЕЖИ -->
+    <div id="view-pay" class="view" hidden>
+      <div class="card">
+        <div class="section-title">Перевод пятоков</div>
+        <form id="transfer-form">
+          <input name="recipient" placeholder="Логин получателя" required maxlength="20">
+          <input name="amount" type="number" placeholder="Сумма (пятоков)" required min="1" step="1">
+          <button class="btn primary" type="submit">Перевести</button>
+        </form>
+        <p id="transfer-msg" class="msg"></p>
+      </div>
+
+      <div class="card">
+        <div class="section-title">История операций</div>
+        <ul class="history" id="history"><li class="empty">Загрузка…</li></ul>
+      </div>
     </div>
 
-    <div class="card">
-      <div class="section-title">История операций</div>
-      <ul class="history" id="history"><li class="empty">Загрузка…</li></ul>
+    <!-- РАЗДЕЛ 3: ПРОФИЛЬ -->
+    <div id="view-profile" class="view" hidden>
+      <div class="card">
+        <div class="section-title">Мой профиль</div>
+        <div class="profile-info">
+          <div class="profile-row">
+            <span class="profile-label">Логин</span>
+            <span class="profile-value" id="prof-username">—</span>
+          </div>
+          <div class="profile-row">
+            <span class="profile-label">Email</span>
+            <span class="profile-value" id="prof-email">—</span>
+          </div>
+          <div class="profile-row">
+            <span class="profile-label">Курс</span>
+            <span class="profile-value">1 пят. = 1000 $</span>
+          </div>
+        </div>
+        
+        <button class="btn btn-logout" id="logout-btn" type="button">Выйти из аккаунта</button>
+      </div>
     </div>
+
   </section>
+
+  <!-- НИЖНЯЯ НАВИГАЦИЯ -->
+  <nav class="bottom-nav" id="bottom-nav" hidden>
+    <div class="nav-container">
+      <button class="nav-item active" data-view="main">
+        <span class="nav-icon">🏠</span>
+        <span>Главный</span>
+      </button>
+      <button class="nav-item" data-view="pay">
+        <span class="nav-icon">💸</span>
+        <span>Платежи</span>
+      </button>
+      <button class="nav-item" data-view="profile">
+        <span class="nav-icon">👤</span>
+        <span>Профиль</span>
+      </button>
+    </div>
+  </nav>
 
 </div>
 
@@ -271,9 +326,30 @@ let currentName = '';
 let unsubUser = null, unsubSent = null, unsubRecv = null;
 let sentTx = [], recvTx = [];
 
-function showAuth(){ $('#auth-screen').hidden=false; $('#dash-screen').hidden=true; }
-function showDash(){ $('#auth-screen').hidden=true;  $('#dash-screen').hidden=false; }
+function showAuth(){ 
+  $('#auth-screen').hidden=false; 
+  $('#dash-screen').hidden=true; 
+  $('#bottom-nav').hidden = true;
+}
+function showDash(){ 
+  $('#auth-screen').hidden=true;  
+  $('#dash-screen').hidden=false; 
+  $('#bottom-nav').hidden = false;
+}
 
+/* --- Навигация по вкладкам --- */
+document.querySelectorAll('.nav-item').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    
+    document.querySelectorAll('.view').forEach(v => v.hidden = true);
+    const viewId = 'view-' + btn.dataset.view;
+    document.getElementById(viewId).hidden = false;
+  });
+});
+
+/* --- Вкладки Вход/Регистрация --- */
 document.querySelectorAll('.tab').forEach(tab=>{
   tab.addEventListener('click', ()=>{
     document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
@@ -347,10 +423,17 @@ onAuthStateChanged(auth, async user=>{
   currentUid = user.uid;
   const snap = await getDoc(doc(db,'users', currentUid));
   if(!snap.exists()){ await signOut(auth); return; }
-  currentName = snap.data().username;
+  
+  const data = snap.data();
+  currentName = data.username;
 
   $('#avatar').textContent = currentName[0];
   $('#me').textContent = currentName;
+  
+  // Обновляем данные в профиле
+  $('#prof-username').textContent = currentName;
+  $('#prof-email').textContent = data.email || '—';
+
   showDash();
   attachListeners();
 });
@@ -366,16 +449,12 @@ function attachListeners(){
     if(!snap.exists()) return;
     const data = snap.data();
     
-    // Обновляем баланс
     $('#balance').textContent = fmt(data.balance);
     $('#balance-usd').textContent = '≈ ' + fmtUsd(data.balance);
 
-    // Отрисовываем карту, если она есть
     if (data.card) {
       $('#no-card-block').hidden = true;
       $('#has-card-block').hidden = false;
-      
-      // Форматируем номер карты (группируем по 4 цифры)
       const cardNum = data.card.number.replace(/(\d{4})/g, '$1 ').trim();
       $('#bc-number').textContent = cardNum;
       $('#bc-holder').textContent = currentName;
@@ -489,22 +568,19 @@ $('#gen-card-btn').addEventListener('click', async ()=>{
   btn.disabled = true; btn.textContent = 'Выпускаем...';
   
   try {
-    // Генерируем случайные реквизиты
     const genNum = '4444 ' + Math.floor(1000 + Math.random() * 9000) + ' ' + 
                    Math.floor(1000 + Math.random() * 9000) + ' ' + 
                    Math.floor(1000 + Math.random() * 9000);
     const genCvv = Math.floor(100 + Math.random() * 900).toString();
     
-    // Срок действия: от 1 до 3 лет вперед
     const now = new Date();
     const year = (now.getFullYear() + Math.floor(Math.random() * 3) + 1).toString().slice(-2);
     const month = String(Math.floor(Math.random() * 12) + 1).padStart(2, '0');
     const genExpiry = `${month}/${year}`;
 
-    // Сохраняем в базу
     await updateDoc(doc(db, 'users', currentUid), {
       card: {
-        number: genNum.replace(/\s/g, ''), // Сохраняем без пробелов
+        number: genNum.replace(/\s/g, ''),
         expiry: genExpiry,
         cvv: genCvv
       }
