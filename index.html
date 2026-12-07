@@ -986,36 +986,45 @@ async function openChatWindow(uid, name, avatar) {
 
   const chatId = [currentUid, uid].sort().join('_');
 
-  // Помечаем сообщения от этого юзера как прочитанные
-  try {
-    const batch = writeBatch(db);
-    const unreadSnap = await getDocs(query(collection(db, 'messages'), where('to', '==', currentUid), where('from', '==', uid), where('read', '==', false)));
-    unreadSnap.forEach(d => batch.update(d.ref, { read: true }));
-    await batch.commit();
-  } catch(e) { console.log('Ошибка отметки прочтения:', e); }
-
   if(unsubMessages) unsubMessages();
 
   unsubMessages = onSnapshot(query(collection(db, 'messages'), where('chatId', '==', chatId)), snap => {
     const msgs = snap.docs.map(d => d.data());
     msgs.sort((a, b) => (a.ts?.seconds || 0) - (b.ts?.seconds || 0));
     
+    // 1. Отрисовка сообщений
     const container = $('#chat-messages');
     if(msgs.length === 0) {
       container.innerHTML = '<p class="empty" style="margin-top: 20px;">Напишите первое сообщение!</p>';
-      return;
+    } else {
+      container.innerHTML = '';
+      msgs.forEach(m => {
+        const isMe = m.from === currentUid;
+        const div = document.createElement('div');
+        div.className = 'msg-bubble ' + (isMe ? 'msg-my' : 'msg-their');
+        const date = m.ts?.toDate ? m.ts.toDate().toLocaleTimeString('ru-RU', {hour: '2-digit', minute:'2-digit'}) : '';
+        div.innerHTML = `${esc(m.text)} <span class="msg-time">${date}</span>`;
+        container.appendChild(div);
+      });
+      container.scrollTop = container.scrollHeight;
     }
-    
-    container.innerHTML = '';
-    msgs.forEach(m => {
-      const isMe = m.from === currentUid;
-      const div = document.createElement('div');
-      div.className = 'msg-bubble ' + (isMe ? 'msg-my' : 'msg-their');
-      const date = m.ts?.toDate ? m.ts.toDate().toLocaleTimeString('ru-RU', {hour: '2-digit', minute:'2-digit'}) : '';
-      div.innerHTML = `${esc(m.text)} <span class="msg-time">${date}</span>`;
-      container.appendChild(div);
+
+    // 2. АВТОМАТИЧЕСКАЯ ОТМЕТКА (Прямо в слушателе)
+    const batch = writeBatch(db);
+    let hasUnread = false;
+    snap.docs.forEach(d => {
+      const data = d.data();
+      // Если сообщение адресовано нам и оно не прочитано — ставим read: true
+      if (data.to === currentUid && data.read === false) {
+        batch.update(d.ref, { read: true });
+        hasUnread = true;
+      }
     });
-    container.scrollTop = container.scrollHeight;
+    
+    // Если нашли непрочитанные, отправляем обновление в базу
+    if (hasUnread) {
+      batch.commit().catch(e => console.error('Ошибка отметки прочтения:', e));
+    }
   });
 }
 
