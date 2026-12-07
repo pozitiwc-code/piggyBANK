@@ -76,6 +76,41 @@
   .tx.in .tx-amount{color:var(--green)} .tx.out .tx-amount{color:var(--red)}
   .empty{text-align:center;color:var(--muted);font-size:14px;padding:20px 0}
   [hidden]{display:none !important}
+
+  /* --- СТИЛИ ДЛЯ КАРТЫ --- */
+  .bank-card-container {
+    perspective: 1000px;
+    margin-bottom: 10px;
+  }
+  .bank-card {
+    background: linear-gradient(135deg, #2a1b38, #4a2040);
+    border-radius: 16px;
+    padding: 20px;
+    color: #fff;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.1);
+    box-shadow: 0 10px 30px -10px rgba(0,0,0,0.5);
+    cursor: pointer;
+    transition: transform 0.1s;
+  }
+  .bank-card:active { transform: scale(0.98); }
+  .bank-card::before {
+    content: ""; position: absolute; top: -50px; right: -50px; width: 150px; height: 150px;
+    background: radial-gradient(circle, rgba(255,107,157,0.3) 0%, transparent 70%); border-radius: 50%;
+  }
+  .bc-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; font-weight: 700; font-size: 16px; letter-spacing: 1px; }
+  .bc-chip { width: 40px; height: 30px; background: linear-gradient(135deg, #e6c27a, #ffd166); border-radius: 6px; position: relative; overflow: hidden; }
+  .bc-chip::after { content: ""; position: absolute; top: 50%; left: 0; right: 0; height: 1px; background: rgba(0,0,0,0.2); }
+  .bc-chip::before { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 1px; background: rgba(0,0,0,0.2); }
+  .bc-number { font-size: 22px; letter-spacing: 2px; font-family: monospace; margin-bottom: 20px; display: flex; justify-content: space-between; transition: filter 0.3s; }
+  .bc-bottom { display: flex; justify-content: space-between; align-items: flex-end; }
+  .bc-label { font-size: 9px; color: #a99fb8; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 3px; }
+  .bc-value { font-size: 14px; text-transform: uppercase; font-weight: 600; letter-spacing: 1px; transition: filter 0.3s; }
+  
+  /* Размытие (секретность) */
+  .bc-number.blurred, .bc-value.blurred { filter: blur(5px); }
+  .bank-card:hover .bc-number.blurred, .bank-card:hover .bc-value.blurred { filter: blur(0); } /* Показ при наведении на ПК */
 </style>
 </head>
 <body>
@@ -124,6 +159,45 @@
       <div class="balance-usd" id="balance-usd">≈ 0 $</div>
     </div>
 
+    <!-- БЛОК: ВИРТУАЛЬНАЯ КАРТА -->
+    <div class="card">
+      <div class="section-title">Моя карта</div>
+      
+      <!-- Если карты нет -->
+      <div id="no-card-block">
+        <p style="color:var(--muted); font-size:14px; margin-bottom:15px;">У вас еще нет карты Piggy Bank. Выпустите её, чтобы получить реквизиты для переводов.</p>
+        <button class="btn primary" id="gen-card-btn" type="button">Выпустить карту</button>
+      </div>
+
+      <!-- Если карта есть -->
+      <div id="has-card-block" hidden>
+        <div class="bank-card-container">
+          <div class="bank-card" id="bank-card" title="Нажмите, чтобы показать/скрыть реквизиты">
+            <div class="bc-header">
+              <span>PIGGY BANK</span>
+              <span>🐷</span>
+            </div>
+            <div class="bc-number blurred" id="bc-number">**** **** **** ****</div>
+            <div class="bc-bottom">
+              <div>
+                <div class="bc-label">Card Holder</div>
+                <div class="bc-value" id="bc-holder">USERNAME</div>
+              </div>
+              <div>
+                <div class="bc-label">Expires</div>
+                <div class="bc-value blurred" id="bc-expiry">MM/YY</div>
+              </div>
+              <div>
+                <div class="bc-label">CVV</div>
+                <div class="bc-value blurred" id="bc-cvv">***</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p style="font-size:12px; color:var(--muted); text-align:center; margin-top:8px;">Нажмите на карту, чтобы показать реквизиты</p>
+      </div>
+    </div>
+
     <div class="card">
       <div class="section-title">Перевод пятоков</div>
       <form id="transfer-form">
@@ -149,30 +223,21 @@ import {
   signOut, onAuthStateChanged, deleteUser, updateProfile
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import {
-  getFirestore, doc, getDoc, setDoc, runTransaction,
-  collection, query, where, orderBy, limit, onSnapshot, addDoc, serverTimestamp
+  getFirestore, doc, getDoc, setDoc, updateDoc, runTransaction,
+  collection, query, where, limit, onSnapshot, addDoc, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
-/* ==== 1. ВСТАВЬТЕ СВОЙ КОНФИГ СЮДА ==== */
+/* ==== ТВОЙ КОНФИГ FIREBASE ==== */
 const firebaseConfig = {
-
   apiKey: "AIzaSyAqQplCx0_n-yYV5qP0QL4JjiDWXcbJ0PQ",
-
   authDomain: "piggy-bank-a2d69.firebaseapp.com",
-
   projectId: "piggy-bank-a2d69",
-
   storageBucket: "piggy-bank-a2d69.firebasestorage.app",
-
   messagingSenderId: "1002210917631",
-
   appId: "1:1002210917631:web:ced5ad7b8428f1c5d060ca",
-
   measurementId: "G-MZGPZQF5TP"
-
 };
-
-/* ====================================== */
+/* ============================== */
 
 const app  = initializeApp(firebaseConfig);
 const auth = getAuth(app);
@@ -201,17 +266,14 @@ function ruAuthError(err){
   return m[err.code] || err.message;
 }
 
-/* ---- состояние ---- */
 let currentUid = null;
 let currentName = '';
 let unsubUser = null, unsubSent = null, unsubRecv = null;
 let sentTx = [], recvTx = [];
 
-/* ---- UI ---- */
 function showAuth(){ $('#auth-screen').hidden=false; $('#dash-screen').hidden=true; }
 function showDash(){ $('#auth-screen').hidden=true;  $('#dash-screen').hidden=false; }
 
-/* ---- вкладки ---- */
 document.querySelectorAll('.tab').forEach(tab=>{
   tab.addEventListener('click', ()=>{
     document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
@@ -223,7 +285,6 @@ document.querySelectorAll('.tab').forEach(tab=>{
   });
 });
 
-/* ---- регистрация ---- */
 $('#register-form').addEventListener('submit', async e=>{
   e.preventDefault();
   const f = e.target, btn = f.querySelector('button');
@@ -237,24 +298,20 @@ $('#register-form').addEventListener('submit', async e=>{
     if(!/^[a-zA-Zа-яА-Я0-9_]+$/.test(username))
       throw new Error('Логин: только буквы, цифры и _');
 
-    // проверка занятости логина
     const nameSnap = await getDoc(doc(db,'usernames', nameLower));
     if (nameSnap.exists()) throw new Error('Этот логин уже занят');
 
-    // создаём auth-пользователя
     const cred = await createUserWithEmailAndPassword(auth, email, password);
     const uid = cred.user.uid;
 
     try {
       await updateProfile(cred.user, { displayName: username });
-      // пишем профиль + резерв логина
       await setDoc(doc(db,'users', uid), {
         username, usernameLower: nameLower, email,
         balance: START_BALANCE, created: serverTimestamp()
       });
       await setDoc(doc(db,'usernames', nameLower), { uid });
     } catch (err) {
-      // откат: если не удалось занять логин — удаляем auth-пользователя
       try { await deleteUser(cred.user); } catch {}
       throw err;
     }
@@ -269,7 +326,6 @@ $('#register-form').addEventListener('submit', async e=>{
   }
 });
 
-/* ---- вход ---- */
 $('#login-form').addEventListener('submit', async e=>{
   e.preventDefault();
   const f = e.target, btn = f.querySelector('button');
@@ -282,10 +338,8 @@ $('#login-form').addEventListener('submit', async e=>{
   } finally { btn.disabled = false; }
 });
 
-/* ---- выход ---- */
 $('#logout-btn').addEventListener('click', ()=> signOut(auth));
 
-/* ---- следим за состоянием авторизации ---- */
 onAuthStateChanged(auth, async user=>{
   cleanupListeners();
   if(!user){ currentUid=null; currentName=''; showAuth(); return; }
@@ -301,7 +355,6 @@ onAuthStateChanged(auth, async user=>{
   attachListeners();
 });
 
-/* ---- живые обновления ---- */
 function cleanupListeners(){
   unsubUser?.(); unsubSent?.(); unsubRecv?.();
   unsubUser = unsubSent = unsubRecv = null;
@@ -309,33 +362,55 @@ function cleanupListeners(){
 }
 
 function attachListeners(){
-  // баланс
   unsubUser = onSnapshot(doc(db,'users', currentUid), snap=>{
     if(!snap.exists()) return;
-    const b = snap.data().balance;
-    $('#balance').textContent = fmt(b);
-    $('#balance-usd').textContent = '≈ ' + fmtUsd(b);
-  });
+    const data = snap.data();
+    
+    // Обновляем баланс
+    $('#balance').textContent = fmt(data.balance);
+    $('#balance-usd').textContent = '≈ ' + fmtUsd(data.balance);
 
-   // отправленные
+    // Отрисовываем карту, если она есть
+    if (data.card) {
+      $('#no-card-block').hidden = true;
+      $('#has-card-block').hidden = false;
+      
+      // Форматируем номер карты (группируем по 4 цифры)
+      const cardNum = data.card.number.replace(/(\d{4})/g, '$1 ').trim();
+      $('#bc-number').textContent = cardNum;
+      $('#bc-holder').textContent = currentName;
+      $('#bc-expiry').textContent = data.card.expiry;
+      $('#bc-cvv').textContent = data.card.cvv;
+    } else {
+      $('#no-card-block').hidden = false;
+      $('#has-card-block').hidden = true;
+    }
+  }, err => console.error("Ошибка баланса:", err));
+
   unsubSent = onSnapshot(
     query(collection(db,'transactions'), where('from','==',currentUid), limit(50)),
-    snap => { sentTx = snap.docs.map(d=>({id:d.id,...d.data()})); renderHistory(); }
+    snap => { sentTx = snap.docs.map(d=>({id:d.id,...d.data()})); renderHistory(); },
+    err => console.error("Ошибка исходящих:", err)
   );
 
-  // полученные
   unsubRecv = onSnapshot(
     query(collection(db,'transactions'), where('to','==',currentUid), limit(50)),
-    snap => { recvTx = snap.docs.map(d=>({id:d.id,...d.data()})); renderHistory(); }
+    snap => { recvTx = snap.docs.map(d=>({id:d.id,...d.data()})); renderHistory(); },
+    err => console.error("Ошибка входящих:", err)
   );
 }
 
-/* ---- история ---- */
 function renderHistory(){
   const all = [
     ...sentTx.map(t=>({...t, incoming:false})),
     ...recvTx.map(t=>({...t, incoming:true}))
-  ].sort((a,b)=> (b.ts?.seconds||0) - (a.ts?.seconds||0)).slice(0,30);
+  ];
+  
+  all.sort((a,b)=> {
+    const timeA = a.ts?.seconds || 0;
+    const timeB = b.ts?.seconds || 0;
+    return timeB - timeA;
+  });
 
   const list = $('#history');
   if(!all.length){ list.innerHTML = '<li class="empty">Пока нет операций</li>'; return; }
@@ -345,7 +420,7 @@ function renderHistory(){
   for(const t of all){
     const li = document.createElement('li');
     li.className = 'tx ' + (t.incoming ? 'in' : 'out');
-    const date = t.ts?.toDate ? t.ts.toDate().toLocaleString('ru-RU') : '—';
+    const date = t.ts?.toDate ? t.ts.toDate().toLocaleString('ru-RU') : 'Только что';
     li.innerHTML = `
       <div class="tx-icon">${t.incoming ? '↓' : '↑'}</div>
       <div class="tx-body">
@@ -358,7 +433,6 @@ function renderHistory(){
   list.appendChild(frag);
 }
 
-/* ---- перевод ---- */
 $('#transfer-form').addEventListener('submit', async e=>{
   e.preventDefault();
   const f = e.target, btn = f.querySelector('button');
@@ -379,7 +453,6 @@ $('#transfer-form').addEventListener('submit', async e=>{
     if(!nameSnap.exists()) throw new Error('Получатель не найден');
     const toUid = nameSnap.data().uid;
 
-    // атомарное списание/начисление
     await runTransaction(db, async tx=>{
       const fromRef = doc(db,'users', currentUid);
       const toRef   = doc(db,'users', toUid);
@@ -395,7 +468,6 @@ $('#transfer-form').addEventListener('submit', async e=>{
       tx.update(toRef,   { balance: toBal   + amount });
     });
 
-    // запись в историю
     await addDoc(collection(db,'transactions'), {
       from: currentUid, fromName: currentName,
       to: toUid,        toName: recipient,
@@ -409,6 +481,46 @@ $('#transfer-form').addEventListener('submit', async e=>{
   } finally {
     btn.disabled = false;
   }
+});
+
+// --- ЛОГИКА ГЕНЕРАЦИИ КАРТЫ ---
+$('#gen-card-btn').addEventListener('click', async ()=>{
+  const btn = $('#gen-card-btn');
+  btn.disabled = true; btn.textContent = 'Выпускаем...';
+  
+  try {
+    // Генерируем случайные реквизиты
+    const genNum = '4444 ' + Math.floor(1000 + Math.random() * 9000) + ' ' + 
+                   Math.floor(1000 + Math.random() * 9000) + ' ' + 
+                   Math.floor(1000 + Math.random() * 9000);
+    const genCvv = Math.floor(100 + Math.random() * 900).toString();
+    
+    // Срок действия: от 1 до 3 лет вперед
+    const now = new Date();
+    const year = (now.getFullYear() + Math.floor(Math.random() * 3) + 1).toString().slice(-2);
+    const month = String(Math.floor(Math.random() * 12) + 1).padStart(2, '0');
+    const genExpiry = `${month}/${year}`;
+
+    // Сохраняем в базу
+    await updateDoc(doc(db, 'users', currentUid), {
+      card: {
+        number: genNum.replace(/\s/g, ''), // Сохраняем без пробелов
+        expiry: genExpiry,
+        cvv: genCvv
+      }
+    });
+    
+  } catch (err) {
+    console.error(err);
+    alert('Ошибка при выпуске карты: ' + err.message);
+    btn.disabled = false; btn.textContent = 'Выпустить карту';
+  }
+});
+
+// --- ЛОГИКА ПОКАЗА/СКРЫТИЯ РЕКВИЗИТОВ ---
+$('#bank-card').addEventListener('click', () => {
+  const elements = document.querySelectorAll('.bank-card .blurred');
+  elements.forEach(el => el.classList.toggle('blurred'));
 });
 </script>
 </body>
