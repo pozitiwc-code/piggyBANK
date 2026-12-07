@@ -22,7 +22,6 @@
     --modal-bg: #1a1226;
     --my-msg-bg: linear-gradient(135deg, var(--pink), var(--pink-2));
     --their-msg-bg: rgba(255,255,255,0.1);
-    
     --card-bg: linear-gradient(135deg, #2a1b38, #4a2040);
     --card-text: #ffffff;
   }
@@ -174,6 +173,22 @@
   .btn-sell { background: rgba(74,222,128,0.2); color: var(--green); }
   .btn-gift { background: rgba(96,165,250,0.2); color: var(--blue); }
 
+  /* СТАТИСТИКА */
+  .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px; }
+  .stat-box { background: var(--input-bg); border: 1px solid var(--border); border-radius: 12px; padding: 15px; text-align: center; }
+  .stat-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+  .stat-value { font-size: 20px; font-weight: 800; }
+  .stat-value.green { color: var(--green); }
+  .stat-value.red { color: var(--red); }
+  .stat-value.gold { color: var(--gold); }
+  .stat-value.pink { color: var(--pink); }
+  .stat-value.blue { color: var(--blue); }
+
+  .stat-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 14px; align-items: center; }
+  .stat-row:last-child { border-bottom: none; }
+  .stat-row .stat-lbl { color: var(--muted); }
+  .stat-row .stat-val { font-weight: 700; }
+
   .case-modal { position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 1000; display: flex; flex-direction: column; align-items: center; justify-content: center; backdrop-filter: blur(5px); }
   .case-opening { font-size: 80px; animation: pop 0.5s ease infinite alternate; }
   @keyframes pop { from { transform: scale(0.9); } to { transform: scale(1.1); } }
@@ -242,7 +257,7 @@
 
   .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--nav-bg); backdrop-filter: blur(20px); border-top: 1px solid var(--border); display: flex; justify-content: center; padding: 10px 0 calc(10px + env(safe-area-inset-bottom)); z-index: 100; }
   .nav-container { display: flex; width: 100%; max-width: 480px; justify-content: space-around; }
-  .nav-item { background: transparent; border: 0; color: var(--muted); cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; font-family: inherit; font-size: 11px; font-weight: 600; transition: .2s; padding: 8px 10px; border-radius: 12px; }
+  .nav-item { background: transparent; border: 0; color: var(--muted); cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; font-family: inherit; font-size: 10px; font-weight: 600; transition: .2s; padding: 8px 6px; border-radius: 12px; }
   .nav-item.active { color: var(--pink); }
   .nav-icon { font-size: 20px; line-height: 1; }
 
@@ -287,14 +302,8 @@
     <div class="topbar">
       <div class="who"><div class="avatar" id="avatar">?</div><span id="me">—</span><span id="my-title" class="user-title" style="display:none;"></span></div>
       <div class="top-actions">
-        <button class="icon-btn" id="notif-icon-btn">
-          🔔
-          <span id="notif-badge" class="badge" hidden></span>
-        </button>
-        <button class="icon-btn" id="chat-icon-btn">
-          💬
-          <span id="chat-badge" class="badge" hidden></span>
-        </button>
+        <button class="icon-btn" id="notif-icon-btn">🔔<span id="notif-badge" class="badge" hidden></span></button>
+        <button class="icon-btn" id="chat-icon-btn">💬<span id="chat-badge" class="badge" hidden></span></button>
       </div>
     </div>
 
@@ -305,18 +314,11 @@
         <div class="balance-usd" id="balance-usd">≈ 0 ₽</div>
       </div>
 
-      <!-- БЛОК РЕАЛЬНОГО КУРСА -->
       <div class="card">
         <div class="section-title">💱 Курс пятока (реальный)</div>
-        <div style="font-size: 28px; font-weight: 800; color: var(--gold); line-height: 1.2;">
-          1 пятак = <span id="pyatak-rate">—</span> ₽
-        </div>
-        <div style="font-size: 13px; color: var(--muted); margin-top: 4px;">
-          <span id="rate-change" style="color: var(--muted);">—</span> <span style="color: var(--muted);">за 7 дней</span>
-        </div>
-        <div style="height: 80px; margin-top: 10px; position: relative;">
-          <canvas id="rateChart"></canvas>
-        </div>
+        <div style="font-size: 28px; font-weight: 800; color: var(--gold); line-height: 1.2;">1 пятак = <span id="pyatak-rate">—</span> ₽</div>
+        <div style="font-size: 13px; color: var(--muted); margin-top: 4px;"><span id="rate-change" style="color: var(--muted);">—</span> <span style="color: var(--muted);">за 7 дней</span></div>
+        <div style="height: 80px; margin-top: 10px; position: relative;"><canvas id="rateChart"></canvas></div>
       </div>
 
       <div class="daily-bonus-card">
@@ -329,9 +331,7 @@
 
       <div class="card">
         <div class="section-title">📈 История баланса</div>
-        <div class="chart-container">
-          <canvas id="balanceChart"></canvas>
-        </div>
+        <div class="chart-container"><canvas id="balanceChart"></canvas></div>
       </div>
 
       <div class="card">
@@ -403,19 +403,27 @@
           </div>
         </div>
       </div>
-
       <div class="card">
         <div class="section-title">🎨 Скины для карты</div>
-        <div class="skin-grid" id="skin-grid">
-          <!-- Скины рендерятся в JS -->
-        </div>
+        <div class="skin-grid" id="skin-grid"></div>
       </div>
-
       <div class="card">
         <div class="section-title">🎒 Мой инвентарь</div>
-        <div class="inventory-grid" id="inventory-grid">
-          <p class="empty" style="grid-column: 1 / -1;">Инвентарь пуст</p>
-        </div>
+        <div class="inventory-grid" id="inventory-grid"><p class="empty" style="grid-column: 1 / -1;">Инвентарь пуст</p></div>
+      </div>
+    </div>
+
+    <!-- СТАТИСТИКА -->
+    <div id="view-stats" class="view" hidden>
+      <div class="card">
+        <div class="section-title">📊 Моя статистика</div>
+        <div id="my-stats-content"><p class="empty">Загрузка...</p></div>
+      </div>
+
+      <div class="card" id="admin-stats-card" hidden>
+        <div class="section-title">🌐 Статистика сайта (Админ)</div>
+        <button class="btn secondary" onclick="renderGlobalStats()" style="margin-bottom: 12px; padding: 8px; font-size: 13px;">🔄 Обновить данные</button>
+        <div id="global-stats-content"><p class="empty">Нажмите «Обновить» для загрузки</p></div>
       </div>
     </div>
 
@@ -451,6 +459,7 @@
       <button class="nav-item active" data-view="main"><span class="nav-icon">🏠</span><span>Главный</span></button>
       <button class="nav-item" data-view="pay"><span class="nav-icon">💸</span><span>Платежи</span></button>
       <button class="nav-item" data-view="cases"><span class="nav-icon">🛍️</span><span>Магазин</span></button>
+      <button class="nav-item" data-view="stats"><span class="nav-icon">📊</span><span>Статы</span></button>
       <button class="nav-item" data-view="admin" id="nav-admin" hidden><span class="nav-icon">🛡️</span><span>Админ</span></button>
       <button class="nav-item" data-view="profile"><span class="nav-icon">👤</span><span>Профиль</span></button>
     </div>
@@ -463,43 +472,22 @@
     <span class="modal-icon">📱</span>
     <h3>Установка приложения</h3>
     <p id="install-instruction">Нажмите на кнопку ниже, чтобы установить приложение.</p>
-    <div class="modal-actions">
-      <button class="btn secondary" style="width: 100%;" onclick="document.getElementById('install-modal').hidden=true">Закрыть</button>
-    </div>
+    <div class="modal-actions"><button class="btn secondary" style="width: 100%;" onclick="document.getElementById('install-modal').hidden=true">Закрыть</button></div>
   </div>
 </div>
 
-<!-- ОКНО УВЕДОМЛЕНИЙ -->
 <div id="notif-overlay" class="notif-overlay" hidden>
-  <div class="chat-header">
-    <h2>Уведомления</h2>
-    <button class="chat-close" id="notif-close-btn">✖</button>
-  </div>
-  <div class="chat-content">
-    <div id="notif-list-view" class="notif-list">
-      <p class="empty">Загрузка...</p>
-    </div>
-  </div>
+  <div class="chat-header"><h2>Уведомления</h2><button class="chat-close" id="notif-close-btn">✖</button></div>
+  <div class="chat-content"><div id="notif-list-view" class="notif-list"><p class="empty">Загрузка...</p></div></div>
 </div>
 
-<!-- ОКНО ЧАТА -->
 <div id="chat-overlay" class="chat-overlay" hidden>
-  <div class="chat-header">
-    <h2>Сообщения</h2>
-    <button class="chat-close" id="chat-close-btn">✖</button>
-  </div>
+  <div class="chat-header"><h2>Сообщения</h2><button class="chat-close" id="chat-close-btn">✖</button></div>
   <div class="chat-content">
-    <div id="chat-list-view" class="chat-user-list">
-      <p class="empty">Загрузка контактов...</p>
-    </div>
+    <div id="chat-list-view" class="chat-user-list"><p class="empty">Загрузка контактов...</p></div>
     <div id="chat-window" class="chat-window" hidden>
-      <div class="chat-window-header">
-        <button class="chat-back" id="chat-back-btn">←</button>
-        <span id="chat-with-name" class="chat-user-name">—</span>
-      </div>
-      <div class="chat-messages" id="chat-messages">
-        <p class="empty">Начните общение!</p>
-      </div>
+      <div class="chat-window-header"><button class="chat-back" id="chat-back-btn">←</button><span id="chat-with-name" class="chat-user-name">—</span></div>
+      <div class="chat-messages" id="chat-messages"><p class="empty">Начните общение!</p></div>
       <form id="chat-form" class="chat-input-area">
         <input type="text" id="chat-input" placeholder="Написать сообщение..." autocomplete="off" required>
         <button type="submit">➤</button>
@@ -508,20 +496,15 @@
   </div>
 </div>
 
-<!-- МОДАЛКА ПРОФИЛЯ ПОЛЬЗОВАТЕЛЯ -->
 <div id="user-profile-modal" class="custom-modal-overlay" hidden onclick="if(event.target===this)this.hidden=true">
   <div class="custom-modal" style="text-align: center; position: relative;">
     <button class="chat-close" style="position: absolute; top: 10px; right: 10px; z-index: 10;" onclick="document.getElementById('user-profile-modal').hidden=true">✖</button>
     <div class="user-profile-header">
       <div class="user-profile-avatar" id="up-avatar">🐷</div>
-      <div class="user-profile-name">
-        <span id="up-name">User</span>
-        <span id="up-title" class="user-title" style="display:none;"></span>
-      </div>
+      <div class="user-profile-name"><span id="up-name">User</span><span id="up-title" class="user-title" style="display:none;"></span></div>
     </div>
     <div class="user-profile-balance-label">Баланс</div>
     <div class="user-profile-balance" id="up-balance">0</div>
-    
     <div id="up-card-container" style="margin: 15px auto 0; max-width: 280px; display: none;">
       <div class="bank-card" id="up-bank-card" style="cursor: default; pointer-events: none;">
         <div class="bc-header"><span>PIGGY BANK</span><span>🐷</span></div>
@@ -532,7 +515,6 @@
         </div>
       </div>
     </div>
-
     <div style="display: flex; gap: 10px; margin-top: 20px;">
       <button class="btn secondary" style="flex: 1;" onclick="document.getElementById('user-profile-modal').hidden=true">Закрыть</button>
       <button class="btn primary" style="flex: 1;" id="up-msg-btn">Написать</button>
@@ -540,17 +522,12 @@
   </div>
 </div>
 
-<!-- МОДАЛКА QR-КОДА -->
 <div id="qr-modal" class="custom-modal-overlay" hidden onclick="if(event.target===this)this.hidden=true">
   <div class="custom-modal" style="text-align: center;">
     <h3>QR-код вашей карты</h3>
     <p>Отсканируйте этот код, чтобы перевести пятоки на эту карту.</p>
-    <div id="qrcode-container">
-      <div id="qrcode"></div>
-    </div>
-    <div style="margin-top: 20px;">
-      <button class="btn secondary" style="width: 100%;" onclick="document.getElementById('qr-modal').hidden=true">Закрыть</button>
-    </div>
+    <div id="qrcode-container"><div id="qrcode"></div></div>
+    <div style="margin-top: 20px;"><button class="btn secondary" style="width: 100%;" onclick="document.getElementById('qr-modal').hidden=true">Закрыть</button></div>
   </div>
 </div>
 
@@ -605,7 +582,6 @@ const app  = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db   = getFirestore(app);
 
-// --- PWA РЕГИСТРАЦИЯ ---
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./sw.js').catch(err => console.log('SW error:', err));
@@ -614,36 +590,26 @@ if ('serviceWorker' in navigator) {
 
 let deferredPrompt;
 const installBtn = document.getElementById('install-pwa-btn');
-window.addEventListener('beforeinstallprompt', (e) => {
-  e.preventDefault();
-  deferredPrompt = e;
-});
-
+window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; });
 installBtn.addEventListener('click', async () => {
   if (deferredPrompt) {
     deferredPrompt.prompt();
-    const { outcome } = await deferredPrompt.userChoice;
-    if (outcome === 'accepted') showToast('Приложение установлено!', 'success');
+    await deferredPrompt.userChoice;
     deferredPrompt = null;
   } else {
     const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
-    const instruction = isIOS 
-      ? 'В Safari нажмите кнопку «Поделиться» (квадрат со стрелкой вверх) и выберите «На экран "Домой"».'
-      : 'В вашем браузере нет авто-установки. В меню браузера (три точки) выберите «Установить приложение» или «Добавить на главный экран».';
+    const instruction = isIOS ? 'В Safari нажмите «Поделиться» → «На экран "Домой"».' : 'В меню браузера выберите «Установить приложение».';
     document.getElementById('install-instruction').textContent = instruction;
     document.getElementById('install-modal').hidden = false;
   }
 });
 
-// --- ЗВУКИ ---
 const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
 function playSound(type) {
   if (audioCtx.state === 'suspended') audioCtx.resume();
   const osc = audioCtx.createOscillator();
   const gain = audioCtx.createGain();
-  osc.connect(gain);
-  gain.connect(audioCtx.destination);
-  
+  osc.connect(gain); gain.connect(audioCtx.destination);
   if (type === 'coin') {
     osc.type = 'sine';
     osc.frequency.setValueAtTime(800, audioCtx.currentTime);
@@ -653,10 +619,8 @@ function playSound(type) {
     osc.start(); osc.stop(audioCtx.currentTime + 0.3);
   } else if (type === 'win') {
     [400, 600, 800, 1200].forEach((freq, i) => {
-      const o = audioCtx.createOscillator();
-      const g = audioCtx.createGain();
-      o.type = 'triangle';
-      o.frequency.value = freq;
+      const o = audioCtx.createOscillator(); const g = audioCtx.createGain();
+      o.type = 'triangle'; o.frequency.value = freq;
       o.connect(g); g.connect(audioCtx.destination);
       g.gain.setValueAtTime(0, audioCtx.currentTime + i*0.1);
       g.gain.linearRampToValueAtTime(0.2, audioCtx.currentTime + i*0.1 + 0.05);
@@ -673,19 +637,14 @@ function playSound(type) {
   }
 }
 
-// --- РЕАЛЬНЫЙ КУРС ПЯТОКА ---
-let pyatakRubRate = 90000; // Фоллбэк, если API не ответит
+let pyatakRubRate = 90000;
 const fmtRub = n => Math.round(Number(n || 0) * pyatakRubRate).toLocaleString('ru-RU') + ' ₽';
 let pyatakRatesHistory = [];
 let rateChartInstance = null;
 
 async function loadPyatakRate() {
   const cache = JSON.parse(localStorage.getItem('pyatakRateCache') || 'null');
-  if (cache && Date.now() - cache.ts < 3600000) {
-    pyatakRubRate = cache.rate;
-    updateRateUI();
-  }
-  
+  if (cache && Date.now() - cache.ts < 3600000) { pyatakRubRate = cache.rate; updateRateUI(); }
   try {
     const res = await fetch('https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json');
     const data = await res.json();
@@ -693,7 +652,6 @@ async function loadPyatakRate() {
     localStorage.setItem('pyatakRateCache', JSON.stringify({ rate: pyatakRubRate, ts: Date.now() }));
     updateRateUI();
   } catch(e) { console.warn('Ошибка загрузки курса:', e); }
-  
   loadRateHistory();
 }
 
@@ -701,8 +659,7 @@ async function loadRateHistory() {
   const dates = [];
   const today = new Date();
   for (let i = 6; i >= 0; i--) {
-    const d = new Date(today);
-    d.setDate(d.getDate() - i);
+    const d = new Date(today); d.setDate(d.getDate() - i);
     dates.push(d.toISOString().split('T')[0]);
   }
   const results = await Promise.all(dates.map(async date => {
@@ -722,7 +679,6 @@ function updateRateUI() {
   const badgeEl = document.getElementById('rate-badge-value');
   if (rateEl) rateEl.textContent = rateStr;
   if (badgeEl) badgeEl.textContent = rateStr + ' ₽';
-  
   if (typeof currentUserData !== 'undefined' && currentUserData) {
     const balEl = document.getElementById('balance-usd');
     if (balEl) balEl.textContent = '≈ ' + fmtRub(currentUserData.balance);
@@ -733,54 +689,28 @@ function renderRateChart() {
   if (!pyatakRatesHistory.length) return;
   const canvas = document.getElementById('rateChart');
   if (!canvas) return;
-  
   const labels = pyatakRatesHistory.map(r => r.date.slice(5));
   const data = pyatakRatesHistory.map(r => r.rate);
-  
   if (data.length >= 2) {
     const change = ((data[data.length-1] - data[0]) / data[0]) * 100;
     const el = document.getElementById('rate-change');
-    if (el) {
-      el.textContent = (change >= 0 ? '+' : '') + change.toFixed(2) + '%';
-      el.style.color = change >= 0 ? 'var(--green)' : 'var(--red)';
-    }
+    if (el) { el.textContent = (change >= 0 ? '+' : '') + change.toFixed(2) + '%'; el.style.color = change >= 0 ? 'var(--green)' : 'var(--red)'; }
   }
-  
-  if (rateChartInstance) {
-    rateChartInstance.data.labels = labels;
-    rateChartInstance.data.datasets[0].data = data;
-    rateChartInstance.update();
-    return;
-  }
-  
+  if (rateChartInstance) { rateChartInstance.data.labels = labels; rateChartInstance.data.datasets[0].data = data; rateChartInstance.update(); return; }
   const ctx = canvas.getContext('2d');
   rateChartInstance = new Chart(ctx, {
     type: 'line',
-    data: { labels, datasets: [{
-      data,
-      borderColor: '#ffd166',
-      backgroundColor: 'rgba(255, 209, 102, 0.1)',
-      borderWidth: 2,
-      tension: 0.4,
-      fill: true,
-      pointRadius: 0
-    }]},
-    options: {
-      responsive: true, maintainAspectRatio: false,
-      plugins: { legend: { display: false } },
-      scales: { x: { display: false }, y: { display: false } }
-    }
+    data: { labels, datasets: [{ data, borderColor: '#ffd166', backgroundColor: 'rgba(255, 209, 102, 0.1)', borderWidth: 2, tension: 0.4, fill: true, pointRadius: 0 }]},
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { display: false }, y: { display: false } } }
   });
 }
 
 loadPyatakRate();
 
-// --- ОСТАЛЬНАЯ ЛОГИКА ---
 const START_BALANCE = 1000;
 const $ = s => document.querySelector(s);
-
-const fmt    = n => Number(n || 0).toLocaleString('ru-RU');
-const esc    = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => Number(n || 0).toLocaleString('ru-RU');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 const ITEMS_POOL = {
   basic: [
@@ -861,6 +791,11 @@ document.querySelectorAll('.nav-item').forEach(btn => {
     btn.classList.add('active');
     document.querySelectorAll('.view').forEach(v => v.hidden = true);
     document.getElementById('view-' + btn.dataset.view).hidden = false;
+    if (btn.dataset.view === 'stats') {
+      renderMyStats();
+      if (isAdmin) { $('#admin-stats-card').hidden = false; renderGlobalStats(); }
+      else $('#admin-stats-card').hidden = true;
+    }
   });
 });
 
@@ -896,18 +831,15 @@ $('#register-form').addEventListener('submit', async e=>{
   const email    = f.email.value.trim();
   const password = f.password.value;
   const nameLower = username.toLowerCase();
-
   try {
     if(!/^[a-zA-Zа-яА-Я0-9_]+$/.test(username)) throw new Error('Логин: только буквы, цифры и _');
     const nameSnap = await getDoc(doc(db,'usernames', nameLower));
     if (nameSnap.exists()) throw new Error('Этот логин уже занят');
-
     const cred = await createUserWithEmailAndPassword(auth, email, password);
     const uid = cred.user.uid;
-
     try {
       await updateProfile(cred.user, { displayName: username });
-      await setDoc(doc(db,'users', uid), { username, usernameLower: nameLower, email, balance: START_BALANCE, created: serverTimestamp(), avatar: '🐷', inventory: [], isAdmin: false, title: '', skin: 'default', unlockedSkins: ['default'] });
+      await setDoc(doc(db,'users', uid), { username, usernameLower: nameLower, email, balance: START_BALANCE, created: serverTimestamp(), avatar: '🐷', inventory: [], isAdmin: false, title: '', skin: 'default', unlockedSkins: ['default'], casesOpened: 0 });
       await setDoc(doc(db,'usernames', nameLower), { uid });
     } catch (err) { try { await deleteUser(cred.user); } catch {} throw err; }
     showToast('Аккаунт создан! +1000 пятоков', 'success'); f.reset();
@@ -927,22 +859,15 @@ $('#logout-btn').addEventListener('click', ()=> signOut(auth));
 onAuthStateChanged(auth, async user=>{
   cleanupListeners();
   if(!user){ currentUid=null; currentName=''; showAuth(); return; }
-
   currentUid = user.uid;
   const snap = await getDoc(doc(db,'users', currentUid));
   if(!snap.exists()){ await signOut(auth); return; }
   const data = snap.data();
-  currentUserData = data;
-  currentName = data.username;
-  isAdmin = data.isAdmin === true;
-  
+  currentUserData = data; currentName = data.username; isAdmin = data.isAdmin === true;
   $('#prof-username').textContent = currentName;
   $('#prof-email').textContent = data.email || '—';
   renderAvatarPicker(data.avatar || '🐷');
-  
-  if (isAdmin) $('#nav-admin').hidden = false;
-  else $('#nav-admin').hidden = true;
-
+  if (isAdmin) $('#nav-admin').hidden = false; else $('#nav-admin').hidden = true;
   showDash();
   attachListeners();
 });
@@ -958,9 +883,7 @@ function attachListeners(){
   unsubUser = onSnapshot(doc(db,'users', currentUid), snap=>{
     if(!snap.exists()) return;
     const data = snap.data();
-    currentUserData = data;
-    currentBalance = data.balance;
-    currentInventory = data.inventory || [];
+    currentUserData = data; currentBalance = data.balance; currentInventory = data.inventory || [];
 
     $('#balance').textContent = fmt(data.balance);
     $('#balance-usd').textContent = '≈ ' + fmtRub(data.balance);
@@ -976,18 +899,13 @@ function attachListeners(){
       profTitleEl.textContent = data.title;
       profTitleEl.className = 'profile-value user-title ' + (data.title === 'БОСС' ? 'title-admin' : (data.title === 'Хряк Админа' ? 'title-boar' : 'title-custom'));
     } else {
-      titleEl.style.display = 'none';
-      profTitleEl.textContent = 'Нет';
-      profTitleEl.className = 'profile-value';
+      titleEl.style.display = 'none'; profTitleEl.textContent = 'Нет'; profTitleEl.className = 'profile-value';
     }
 
     updateBonusUI(data);
-
     const cardEl = $('#bank-card');
     cardEl.className = 'bank-card';
-    if (data.skin && data.skin !== 'default') {
-      cardEl.classList.add('skin-' + data.skin);
-    }
+    if (data.skin && data.skin !== 'default') cardEl.classList.add('skin-' + data.skin);
 
     if (data.card) {
       $('#no-card-block').hidden = true; $('#has-card-block').hidden = false;
@@ -1003,16 +921,14 @@ function attachListeners(){
 
   unsubSent = onSnapshot(query(collection(db,'transactions'), where('from','==',currentUid)), snap => { 
     sentTx = snap.docs.map(d=>({id:d.id,...d.data()})); 
-    renderHistory(); 
-    updateChart();
+    renderHistory(); updateChart();
+    if (document.getElementById('view-stats').hidden === false) renderMyStats();
   });
   unsubRecv = onSnapshot(query(collection(db,'transactions'), where('to','==',currentUid)), snap => { 
     recvTx = snap.docs.map(d=>({id:d.id,...d.data()})); 
-    renderHistory(); 
-    updateChart();
-    if(snap.docChanges().some(change => change.type === 'added' && change.doc.data().from !== currentUid)) {
-      playSound('coin');
-    }
+    renderHistory(); updateChart();
+    if(snap.docChanges().some(change => change.type === 'added' && change.doc.data().from !== currentUid)) playSound('coin');
+    if (document.getElementById('view-stats').hidden === false) renderMyStats();
   });
 
   const qLeader = query(collection(db, 'users'), orderBy('balance', 'desc'), limit(5));
@@ -1023,14 +939,10 @@ function attachListeners(){
       const u = docSnap.data();
       const isMe = docSnap.id === currentUid;
       let titleHtml = '';
-      if (u.title) {
-        titleHtml = `<span class="user-title ${u.title === 'БОСС' ? 'title-admin' : (u.title === 'Хряк Админа' ? 'title-boar' : 'title-custom')}">${esc(u.title)}</span>`;
-      }
+      if (u.title) titleHtml = `<span class="user-title ${u.title === 'БОСС' ? 'title-admin' : (u.title === 'Хряк Админа' ? 'title-boar' : 'title-custom')}">${esc(u.title)}</span>`;
       const div = document.createElement('div');
       div.className = 'leader-item' + (isMe ? ' leader-me' : '');
-      if (!isMe) {
-        div.onclick = () => openUserProfile(docSnap.id);
-      }
+      if (!isMe) div.onclick = () => openUserProfile(docSnap.id);
       div.innerHTML = `<div class="leader-rank">${rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : rank}</div><div class="leader-avatar">${u.avatar || '🐷'}</div><div class="leader-name">${esc(u.username)} ${isMe ? '(Вы)' : ''} ${titleHtml}</div><div class="leader-bal">${fmt(u.balance)}</div>`;
       list.appendChild(div); rank++;
     });
@@ -1046,10 +958,7 @@ function attachListeners(){
         const div = document.createElement('div');
         div.className = 'admin-user-row';
         div.innerHTML = `
-          <div class="admin-user-info">
-            <span class="admin-user-name">${esc(u.username)}</span>
-            <span class="admin-user-bal">${fmt(u.balance)} пят.</span>
-          </div>
+          <div class="admin-user-info"><span class="admin-user-name">${esc(u.username)}</span><span class="admin-user-bal">${fmt(u.balance)} пят.</span></div>
           <div class="admin-controls" style="flex-wrap: wrap; justify-content: flex-end;">
             <select class="admin-title-select" onchange="adminSetTitle('${uid}', this.value)">
               <option value="">Без титула</option>
@@ -1069,107 +978,188 @@ function attachListeners(){
   unsubUnread = onSnapshot(query(collection(db, 'messages'), where('to', '==', currentUid)), snap => {
     let unreadCount = 0;
     snap.forEach(doc => { if(!doc.data().read) unreadCount++; });
-    if (unreadCount > 0) $('#chat-badge').hidden = false;
-    else $('#chat-badge').hidden = true;
+    if (unreadCount > 0) $('#chat-badge').hidden = false; else $('#chat-badge').hidden = true;
   });
 
   const qNotif = query(collection(db, 'notifications'), where('toUid', '==', currentUid), limit(30));
   unsubNotifs = onSnapshot(qNotif, snap => {
     let unreadCount = 0;
     const list = $('#notif-list-view'); list.innerHTML = '';
-    
     const notifs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
     notifs.sort((a, b) => (b.ts?.seconds || 0) - (a.ts?.seconds || 0));
-
-    if (notifs.length === 0) {
-      list.innerHTML = '<p class="empty">Нет уведомлений</p>';
-    } else {
+    if (notifs.length === 0) list.innerHTML = '<p class="empty">Нет уведомлений</p>';
+    else {
       notifs.forEach(n => {
         if (!n.read) unreadCount++;
-        
         const div = document.createElement('div');
         div.className = 'notif-item' + (!n.read ? ' unread' : '');
         const date = n.ts?.toDate ? n.ts.toDate().toLocaleString('ru-RU') : 'Только что';
-        div.innerHTML = `
-          <div class="notif-icon">${n.icon || '🔔'}</div>
-          <div class="notif-text">
-            ${esc(n.text)}
-            <span class="notif-time">${date}</span>
-          </div>
-        `;
-        div.onclick = async () => {
-          if (!n.read) {
-            await updateDoc(doc(db, 'notifications', n.id), { read: true });
-          }
-        };
+        div.innerHTML = `<div class="notif-icon">${n.icon || '🔔'}</div><div class="notif-text">${esc(n.text)}<span class="notif-time">${date}</span></div>`;
+        div.onclick = async () => { if (!n.read) await updateDoc(doc(db, 'notifications', n.id), { read: true }); };
         list.appendChild(div);
       });
     }
-
-    if (unreadCount > 0) $('#notif-badge').hidden = false;
-    else $('#notif-badge').hidden = true;
+    if (unreadCount > 0) $('#notif-badge').hidden = false; else $('#notif-badge').hidden = true;
   });
 }
+
+// ============ СТАТИСТИКА ============
+function renderMyStats() {
+  const container = document.getElementById('my-stats-content');
+  if (!container) return;
+  
+  const totalReceived = recvTx.reduce((s, t) => s + (t.amount || 0), 0);
+  const totalSent = sentTx.reduce((s, t) => s + (t.amount || 0), 0);
+  const txCount = sentTx.length + recvTx.length;
+  const largestReceived = recvTx.length > 0 ? Math.max(...recvTx.map(t => t.amount || 0)) : 0;
+  const largestSent = sentTx.length > 0 ? Math.max(...sentTx.map(t => t.amount || 0)) : 0;
+  
+  const rouletteWins = recvTx.filter(t => t.fromName === 'Рулетка (Выигрыш)');
+  const rouletteLosses = sentTx.filter(t => t.toName === 'Рулетка (Проигрыш)');
+  const totalWon = rouletteWins.reduce((s,t) => s + (t.amount || 0), 0);
+  const totalLost = rouletteLosses.reduce((s,t) => s + (t.amount || 0), 0);
+  const rouletteNet = totalWon - totalLost;
+  
+  const casesOpened = currentUserData?.casesOpened || 0;
+  const itemsInInventory = currentInventory.length;
+
+  container.innerHTML = `
+    <div class="stats-grid">
+      <div class="stat-box"><div class="stat-label">Всего получено</div><div class="stat-value green">${fmt(totalReceived)}</div></div>
+      <div class="stat-box"><div class="stat-label">Всего отправлено</div><div class="stat-value red">${fmt(totalSent)}</div></div>
+      <div class="stat-box"><div class="stat-label">Транзакций</div><div class="stat-value pink">${txCount}</div></div>
+      <div class="stat-box"><div class="stat-label">Кейсов открыто</div><div class="stat-value gold">${casesOpened}</div></div>
+    </div>
+    
+    <div class="section-title" style="margin-top: 20px;">📤 Крупнейшие переводы</div>
+    <div class="stat-row"><span class="stat-lbl">Входящий</span><span class="stat-val green">${fmt(largestReceived)} пят.</span></div>
+    <div class="stat-row"><span class="stat-lbl">Исходящий</span><span class="stat-val red">${fmt(largestSent)} пят.</span></div>
+    
+    <div class="section-title" style="margin-top: 20px;">🎰 Рулетка</div>
+    <div class="stat-row"><span class="stat-lbl">Выиграно</span><span class="stat-val green">+${fmt(totalWon)} пят.</span></div>
+    <div class="stat-row"><span class="stat-lbl">Проиграно</span><span class="stat-val red">−${fmt(totalLost)} пят.</span></div>
+    <div class="stat-row"><span class="stat-lbl">Итог</span><span class="stat-val ${rouletteNet >= 0 ? 'green' : 'red'}">${rouletteNet >= 0 ? '+' : ''}${fmt(rouletteNet)} пят.</span></div>
+    
+    <div class="section-title" style="margin-top: 20px;">🎒 Инвентарь</div>
+    <div class="stat-row"><span class="stat-lbl">Предметов</span><span class="stat-val blue">${itemsInInventory}</span></div>
+  `;
+}
+
+async function renderGlobalStats() {
+  const container = document.getElementById('global-stats-content');
+  if (!container) return;
+  container.innerHTML = '<p class="empty">Загрузка статистики (может занять пару секунд)...</p>';
+  
+  try {
+    const usersSnap = await getDocs(collection(db, 'users'));
+    const users = usersSnap.docs.map(d => ({id: d.id, ...d.data()}));
+    
+    const txSnap = await getDocs(collection(db, 'transactions'));
+    const allTx = txSnap.docs.map(d => d.data());
+    
+    const totalUsers = users.length;
+    const totalCirculation = users.reduce((s, u) => s + (u.balance || 0), 0);
+    const totalTransactions = allTx.length;
+    const totalCases = users.reduce((s, u) => s + (u.casesOpened || 0), 0);
+    const totalVolume = allTx.reduce((s, t) => s + (t.amount || 0), 0);
+    
+    const topRichest = [...users].sort((a,b) => (b.balance||0) - (a.balance||0)).slice(0, 5);
+    
+    // Топ транжиры (кто больше всего отправлял, не считая банка)
+    const spentBy = {};
+    allTx.forEach(t => {
+      if (t.from && t.from !== 'bank' && t.fromName !== 'Рулетка (Выигрыш)') {
+        spentBy[t.from] = (spentBy[t.from] || 0) + (t.amount || 0);
+      }
+    });
+    const topSpenders = Object.entries(spentBy)
+      .map(([uid, total]) => {
+        const u = users.find(x => x.id === uid);
+        return { name: u?.username || 'Неизвестный', total };
+      })
+      .sort((a,b) => b.total - a.total)
+      .slice(0, 5);
+    
+    const recentTx = [...allTx]
+      .sort((a,b) => (b.ts?.seconds || 0) - (a.ts?.seconds || 0))
+      .slice(0, 10);
+    
+    container.innerHTML = `
+      <div class="stats-grid">
+        <div class="stat-box"><div class="stat-label">Пользователей</div><div class="stat-value blue">${totalUsers}</div></div>
+        <div class="stat-box"><div class="stat-label">В обороте</div><div class="stat-value gold">${fmt(totalCirculation)}</div></div>
+        <div class="stat-box"><div class="stat-label">Транзакций</div><div class="stat-value pink">${totalTransactions}</div></div>
+        <div class="stat-box"><div class="stat-label">Кейсов открыто</div><div class="stat-value green">${totalCases}</div></div>
+      </div>
+      
+      <div class="section-title" style="margin-top: 20px;">💰 Топ-5 богачей</div>
+      ${topRichest.map((u, i) => `
+        <div class="stat-row">
+          <span class="stat-lbl">${['🥇','🥈','🥉','4.','5.'][i]} ${esc(u.username)}</span>
+          <span class="stat-val gold">${fmt(u.balance)} пят.</span>
+        </div>
+      `).join('')}
+      
+      <div class="section-title" style="margin-top: 20px;">💸 Топ-5 транжир (всего потрачено)</div>
+      ${topSpenders.length ? topSpenders.map((s, i) => `
+        <div class="stat-row">
+          <span class="stat-lbl">${i+1}. ${esc(s.name)}</span>
+          <span class="stat-val red">${fmt(s.total)} пят.</span>
+        </div>
+      `).join('') : '<p class="empty">Пока нет данных</p>'}
+      
+      <div class="section-title" style="margin-top: 20px;">🕒 Последние 10 операций на сервере</div>
+      ${recentTx.map(t => {
+        const date = t.ts?.toDate ? t.ts.toDate().toLocaleString('ru-RU', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'}) : '—';
+        return `
+          <div class="stat-row" style="flex-direction: column; align-items: flex-start; gap: 4px;">
+            <div style="font-size: 13px;"><b>${esc(t.fromName || '?')}</b> → <b>${esc(t.toName || '?')}</b></div>
+            ${t.comment ? `<div style="font-size: 11px; color: var(--pink); font-style: italic;">"${esc(t.comment)}"</div>` : ''}
+            <div style="display: flex; justify-content: space-between; width: 100%;">
+              <span class="stat-lbl" style="font-size: 11px;">${date}</span>
+              <span class="stat-val">${fmt(t.amount)} пят.</span>
+            </div>
+          </div>
+        `;
+      }).join('')}
+    `;
+  } catch(e) {
+    container.innerHTML = `<p class="empty">Ошибка загрузки: ${esc(e.message)}</p>`;
+  }
+}
+// ============ КОНЕЦ СТАТИСТИКИ ============
 
 function renderSkins() {
   const grid = $('#skin-grid');
   if (!grid) return;
   grid.innerHTML = '';
-  
   const unlocked = currentUserData?.unlockedSkins || ['default'];
   const activeSkin = currentUserData?.skin || 'default';
-
   SKINS.forEach(skin => {
     const isUnlocked = unlocked.includes(skin.id);
     const isActive = activeSkin === skin.id;
-    
-    let btnHtml = '';
-    let color = 'var(--gold)';
-    
-    if (isActive) {
-      btnHtml = 'Установлено';
-      color = 'var(--green)';
-    } else if (isUnlocked) {
-      btnHtml = 'Надеть';
-      color = 'var(--blue)';
-    } else {
-      btnHtml = fmt(skin.price) + ' пят.';
-    }
-
+    let btnHtml = '', color = 'var(--gold)';
+    if (isActive) { btnHtml = 'Установлено'; color = 'var(--green)'; }
+    else if (isUnlocked) { btnHtml = 'Надеть'; color = 'var(--blue)'; }
+    else { btnHtml = fmt(skin.price) + ' пят.'; }
     const div = document.createElement('div');
     div.className = 'skin-card';
     div.onclick = () => buySkin(skin.id, skin.price);
-    div.innerHTML = `
-      <div class="skin-preview ${skin.class}"></div>
-      <div class="case-name">${skin.name}</div>
-      <div class="case-price" style="color:${color}">${btnHtml}</div>
-    `;
+    div.innerHTML = `<div class="skin-preview ${skin.class}"></div><div class="case-name">${skin.name}</div><div class="case-price" style="color:${color}">${btnHtml}</div>`;
     grid.appendChild(div);
   });
 }
 
 window.buySkin = async function(skinId, price) {
-  if (!currentUserData?.card) {
-    return showToast('Сначала выпустите карту, чтобы менять её дизайн!', 'error');
-  }
-  
+  if (!currentUserData?.card) return showToast('Сначала выпустите карту, чтобы менять её дизайн!', 'error');
   const unlocked = currentUserData?.unlockedSkins || ['default'];
-  
   if (currentUserData.skin === skinId) return showToast('У вас уже установлен этот скин', 'info');
-
   if (unlocked.includes(skinId)) {
-    try {
-      await updateDoc(doc(db, 'users', currentUid), { skin: skinId });
-      playSound('coin');
-      showToast('Скин успешно надет!', 'success');
-    } catch (e) {
-      showToast('Ошибка', 'error');
-    }
+    try { await updateDoc(doc(db, 'users', currentUid), { skin: skinId }); playSound('coin'); showToast('Скин успешно надет!', 'success'); }
+    catch (e) { showToast('Ошибка', 'error'); }
     return;
   }
-
   if (currentBalance < price) return showToast('Недостаточно пятоков!', 'error');
-
   try {
     await runTransaction(db, async (tx) => {
       const uRef = doc(db, 'users', currentUid);
@@ -1177,36 +1167,19 @@ window.buySkin = async function(skinId, price) {
       const data = uSnap.data();
       const bal = data.balance;
       if (bal < price) throw new Error('Недостаточно средств');
-      
-      tx.update(uRef, { 
-        balance: bal - price, 
-        skin: skinId,
-        unlockedSkins: arrayUnion(skinId)
-      });
+      tx.update(uRef, { balance: bal - price, skin: skinId, unlockedSkins: arrayUnion(skinId) });
     });
-    
     playSound('win');
     confetti({ particleCount: 50, spread: 60, origin: { y: 0.8 } });
     showToast('Скин успешно куплен и установлен!', 'success');
-  } catch (e) {
-    showToast(e.message, 'error');
-  }
+  } catch (e) { showToast(e.message, 'error'); }
 }
 
 $('#show-qr-btn').addEventListener('click', () => {
   if (!currentUserData?.card) return;
   const cardNum = currentUserData.card.number;
-  
   $('#qrcode').innerHTML = '';
-  new QRCode(document.getElementById("qrcode"), {
-    text: cardNum,
-    width: 200,
-    height: 200,
-    colorDark : "#1a1226",
-    colorLight : "#ffffff",
-    correctLevel : QRCode.CorrectLevel.H
-  });
-  
+  new QRCode(document.getElementById("qrcode"), { text: cardNum, width: 200, height: 200, colorDark : "#1a1226", colorLight : "#ffffff", correctLevel : QRCode.CorrectLevel.H });
   $('#qr-modal').hidden = false;
 });
 
@@ -1216,45 +1189,33 @@ $('#notif-close-btn').addEventListener('click', () => { $('#notif-overlay').hidd
 window.openUserProfile = async function(uid) {
   const modal = $('#user-profile-modal');
   modal.hidden = false;
-  
   $('#up-avatar').textContent = '⏳';
   $('#up-name').textContent = 'Загрузка...';
   $('#up-balance').textContent = '...';
   $('#up-title').style.display = 'none';
   $('#up-card-container').style.display = 'none';
-
   try {
     const snap = await getDoc(doc(db, 'users', uid));
     if (!snap.exists()) throw new Error('Пользователь не найден');
     const u = snap.data();
-
     $('#up-avatar').textContent = u.avatar || '🐷';
     $('#up-name').textContent = u.username;
     $('#up-balance').textContent = fmt(u.balance) + ' пят.';
-    
     const titleEl = $('#up-title');
     if (u.title) {
       titleEl.textContent = u.title;
       titleEl.className = 'user-title ' + (u.title === 'БОСС' ? 'title-admin' : (u.title === 'Хряк Админа' ? 'title-boar' : 'title-custom'));
       titleEl.style.display = 'inline-block';
-    } else {
-      titleEl.style.display = 'none';
-    }
-
+    } else { titleEl.style.display = 'none'; }
     const cardContainer = $('#up-card-container');
     const upCardEl = $('#up-bank-card');
     if (u.card) {
       cardContainer.style.display = 'block';
       upCardEl.className = 'bank-card';
       if (u.skin && u.skin !== 'default') upCardEl.classList.add('skin-' + u.skin);
-      
-      const maskedNum = '**** **** **** ' + u.card.number.slice(-4);
-      $('#up-bc-number').textContent = maskedNum;
+      $('#up-bc-number').textContent = '**** **** **** ' + u.card.number.slice(-4);
       $('#up-bc-holder').textContent = u.username.toUpperCase();
-    } else {
-      cardContainer.style.display = 'none';
-    }
-
+    } else { cardContainer.style.display = 'none'; }
     const msgBtn = $('#up-msg-btn');
     msgBtn.onclick = () => {
       modal.hidden = true;
@@ -1263,11 +1224,7 @@ window.openUserProfile = async function(uid) {
       $('#chat-window').hidden = false;
       openChatWindow(uid, u.username, u.avatar);
     };
-
-  } catch(e) {
-    modal.hidden = true;
-    showToast('Ошибка загрузки профиля', 'error');
-  }
+  } catch(e) { modal.hidden = true; showToast('Ошибка загрузки профиля', 'error'); }
 }
 
 function updateBonusUI(data) {
@@ -1275,22 +1232,13 @@ function updateBonusUI(data) {
   const lastBonus = data.lastBonusTime?.toMillis() || 0;
   const diffHours = (now - lastBonus) / (1000 * 60 * 60);
   let streak = data.bonusStreak || 0;
-  
   if (diffHours > 48) streak = 0;
-
   const btn = $('#daily-bonus-btn');
   const text = $('#bonus-streak-text');
-
   let nextReward = streak >= 2 ? 500 : 250;
   text.innerHTML = `День ${streak + 1}: <b>${nextReward}</b> пят.`;
-
-  if (diffHours < 24) {
-    btn.disabled = true;
-    btn.textContent = 'Уже забрано';
-  } else {
-    btn.disabled = false;
-    btn.textContent = 'Забрать';
-  }
+  if (diffHours < 24) { btn.disabled = true; btn.textContent = 'Уже забрано'; }
+  else { btn.disabled = false; btn.textContent = 'Забрать'; }
 }
 
 $('#daily-bonus-btn').addEventListener('click', async () => {
@@ -1299,27 +1247,18 @@ $('#daily-bonus-btn').addEventListener('click', async () => {
   const lastBonus = data.lastBonusTime?.toMillis() || 0;
   const diffHours = (now - lastBonus) / (1000 * 60 * 60);
   if (diffHours < 24) return showToast('Бонус уже получен!', 'error');
-
   let streak = data.bonusStreak || 0;
   if (diffHours > 48) streak = 0;
   streak++;
   const reward = streak >= 3 ? 500 : 250;
-
   try {
     await runTransaction(db, async (tx) => {
       const uRef = doc(db, 'users', currentUid);
       const uSnap = await tx.get(uRef);
       const bal = uSnap.data().balance;
-      tx.update(uRef, { 
-        balance: bal + reward,
-        lastBonusTime: serverTimestamp(),
-        bonusStreak: streak
-      });
+      tx.update(uRef, { balance: bal + reward, lastBonusTime: serverTimestamp(), bonusStreak: streak });
     });
-    await addDoc(collection(db, 'transactions'), {
-      from: 'bank', fromName: 'Ежедневный бонус', to: currentUid, toName: currentName,
-      amount: reward, ts: serverTimestamp(), comment: `День ${streak}`
-    });
+    await addDoc(collection(db, 'transactions'), { from: 'bank', fromName: 'Ежедневный бонус', to: currentUid, toName: currentName, amount: reward, ts: serverTimestamp(), comment: `День ${streak}` });
     playSound('coin');
     showToast(`Бонус получен! +${reward} пятоков`, 'success');
   } catch(e) { showToast('Ошибка', 'error'); }
@@ -1328,9 +1267,7 @@ $('#daily-bonus-btn').addEventListener('click', async () => {
 window.adminSetTitle = async function(targetUid, title) {
   try {
     await updateDoc(doc(db, 'users', targetUid), { title });
-    await addDoc(collection(db, 'notifications'), {
-      toUid: targetUid, text: `Админ выдал вам титул: "${title || 'Без титула'}"`, icon: '👑', read: false, ts: serverTimestamp()
-    });
+    await addDoc(collection(db, 'notifications'), { toUid: targetUid, text: `Админ выдал вам титул: "${title || 'Без титула'}"`, icon: '👑', read: false, ts: serverTimestamp() });
     showToast('Титул обновлен', 'success');
   } catch(e) { showToast('Ошибка', 'error'); }
 }
@@ -1339,7 +1276,6 @@ window.adminAdd = async function(targetUid, multiplier) {
   const inp = document.getElementById(`adm-inp-${targetUid}`);
   const amount = Number(inp.value);
   if (!Number.isInteger(amount) || amount <= 0) return showToast('Введите сумму больше 0', 'error');
-  
   try {
     await runTransaction(db, async (tx) => {
       const uRef = doc(db, 'users', targetUid);
@@ -1350,7 +1286,6 @@ window.adminAdd = async function(targetUid, multiplier) {
       if (newBal < 0) throw new Error('Баланс не может быть отрицательным');
       tx.update(uRef, { balance: newBal });
     });
-
     await addDoc(collection(db, 'transactions'), {
       from: multiplier > 0 ? 'bank' : targetUid,
       fromName: multiplier > 0 ? 'Админ (Начисление)' : targetUid,
@@ -1358,11 +1293,7 @@ window.adminAdd = async function(targetUid, multiplier) {
       toName: multiplier > 0 ? targetUid : 'Админ (Списание)',
       amount, ts: serverTimestamp()
     });
-
-    await addDoc(collection(db, 'notifications'), {
-      toUid: targetUid, text: `Админ ${multiplier > 0 ? 'начислил' : 'списал'} вам ${amount} пятоков`, icon: multiplier > 0 ? '💸' : '⚠️', read: false, ts: serverTimestamp()
-    });
-
+    await addDoc(collection(db, 'notifications'), { toUid: targetUid, text: `Админ ${multiplier > 0 ? 'начислил' : 'списал'} вам ${amount} пятоков`, icon: multiplier > 0 ? '💸' : '⚠️', read: false, ts: serverTimestamp() });
     inp.value = '';
     showToast(`Успешно ${multiplier > 0 ? 'начислено' : 'списано'} ${amount} пятоков`, 'success');
   } catch(e) { showToast(e.message, 'error'); }
@@ -1371,83 +1302,33 @@ window.adminAdd = async function(targetUid, multiplier) {
 function updateChart() {
   const allTx = [...sentTx, ...recvTx];
   allTx.sort((a,b)=> (a.ts?.seconds||0) - (b.ts?.seconds||0));
-
   let current = currentBalance;
   const labels = ['Сейчас'];
   const dataPoints = [current];
-
   for (let i = allTx.length - 1; i >= 0; i--) {
     const t = allTx[i];
     const isIncoming = t.to === currentUid;
-    if (isIncoming) current -= t.amount;
-    else current += t.amount;
+    if (isIncoming) current -= t.amount; else current += t.amount;
     labels.unshift(t.ts?.toDate ? t.ts.toDate().toLocaleDateString('ru-RU', {month:'short', day:'numeric'}) : '...');
     dataPoints.unshift(current);
   }
-
   const recentLabels = labels.slice(-10);
   const recentData = dataPoints.slice(-10);
-
-  if (myChart) {
-    myChart.data.labels = recentLabels;
-    myChart.data.datasets[0].data = recentData;
-    myChart.update();
-    return;
-  }
-
+  if (myChart) { myChart.data.labels = recentLabels; myChart.data.datasets[0].data = recentData; myChart.update(); return; }
   const ctx = document.getElementById('balanceChart').getContext('2d');
   const isLight = document.body.classList.contains('light-theme');
   const lineColor = isLight ? '#ff6b9d' : '#ff9a76';
   const textColor = isLight ? '#718096' : '#a99fb8';
-
   myChart = new Chart(ctx, {
     type: 'line',
-    data: {
-      labels: recentLabels,
-      datasets: [{
-        label: 'Баланс',
-        data: recentData,
-        borderColor: lineColor,
-        backgroundColor: 'rgba(255, 107, 157, 0.1)',
-        borderWidth: 2,
-        tension: 0.4,
-        fill: true,
-        pointRadius: 0
-      }]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      plugins: { legend: { display: false } },
-      scales: {
-        x: { display: false },
-        y: { 
-          display: true, 
-          grid: { color: 'rgba(255,255,255,0.05)' },
-          ticks: { color: textColor, font: {size: 10} }
-        }
-      }
-    }
+    data: { labels: recentLabels, datasets: [{ label: 'Баланс', data: recentData, borderColor: lineColor, backgroundColor: 'rgba(255, 107, 157, 0.1)', borderWidth: 2, tension: 0.4, fill: true, pointRadius: 0 }]},
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { display: false }, y: { display: true, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: textColor, font: {size: 10} } } } }
   });
 }
 
-$('#chat-icon-btn').addEventListener('click', () => {
-  $('#chat-overlay').hidden = false;
-  $('#chat-list-view').hidden = false;
-  $('#chat-window').hidden = true;
-  loadChatUsers();
-});
-
-$('#chat-close-btn').addEventListener('click', () => {
-  $('#chat-overlay').hidden = true;
-  if(unsubMessages) { unsubMessages(); unsubMessages = null; }
-});
-
-$('#chat-back-btn').addEventListener('click', () => {
-  $('#chat-list-view').hidden = false;
-  $('#chat-window').hidden = true;
-  if(unsubMessages) { unsubMessages(); unsubMessages = null; }
-});
+$('#chat-icon-btn').addEventListener('click', () => { $('#chat-overlay').hidden = false; $('#chat-list-view').hidden = false; $('#chat-window').hidden = true; loadChatUsers(); });
+$('#chat-close-btn').addEventListener('click', () => { $('#chat-overlay').hidden = true; if(unsubMessages) { unsubMessages(); unsubMessages = null; } });
+$('#chat-back-btn').addEventListener('click', () => { $('#chat-list-view').hidden = false; $('#chat-window').hidden = true; if(unsubMessages) { unsubMessages(); unsubMessages = null; } });
 
 async function loadChatUsers() {
   const list = $('#chat-list-view');
@@ -1462,10 +1343,7 @@ async function loadChatUsers() {
       count++;
       const div = document.createElement('div');
       div.className = 'chat-user-item';
-      div.innerHTML = `
-        <div class="leader-avatar">${u.avatar || '🐷'}</div>
-        <div class="chat-user-name">${esc(u.username)}</div>
-      `;
+      div.innerHTML = `<div class="leader-avatar">${u.avatar || '🐷'}</div><div class="chat-user-name">${esc(u.username)}</div>`;
       div.onclick = () => openChatWindow(docSnap.id, u.username, u.avatar);
       list.appendChild(div);
     });
@@ -1479,19 +1357,14 @@ async function openChatWindow(uid, name, avatar) {
   $('#chat-window').hidden = false;
   $('#chat-with-name').textContent = name;
   $('#chat-messages').innerHTML = '<p class="empty">Загрузка сообщений...</p>';
-
   const chatId = [currentUid, uid].sort().join('_');
-
   if(unsubMessages) unsubMessages();
-
   unsubMessages = onSnapshot(query(collection(db, 'messages'), where('chatId', '==', chatId)), snap => {
     const msgs = snap.docs.map(d => d.data());
     msgs.sort((a, b) => (a.ts?.seconds || 0) - (b.ts?.seconds || 0));
-    
     const container = $('#chat-messages');
-    if(msgs.length === 0) {
-      container.innerHTML = '<p class="empty" style="margin-top: 20px;">Напишите первое сообщение!</p>';
-    } else {
+    if(msgs.length === 0) container.innerHTML = '<p class="empty" style="margin-top: 20px;">Напишите первое сообщение!</p>';
+    else {
       container.innerHTML = '';
       msgs.forEach(m => {
         const isMe = m.from === currentUid;
@@ -1503,19 +1376,13 @@ async function openChatWindow(uid, name, avatar) {
       });
       container.scrollTop = container.scrollHeight;
     }
-
     const batch = writeBatch(db);
     let hasUnread = false;
     snap.docs.forEach(d => {
       const data = d.data();
-      if (data.to === currentUid && data.read === false) {
-        batch.update(d.ref, { read: true });
-        hasUnread = true;
-      }
+      if (data.to === currentUid && data.read === false) { batch.update(d.ref, { read: true }); hasUnread = true; }
     });
-    if (hasUnread) {
-      batch.commit().catch(e => console.error('Ошибка отметки прочтения:', e));
-    }
+    if (hasUnread) batch.commit().catch(e => console.error('Ошибка отметки прочтения:', e));
   });
 }
 
@@ -1524,36 +1391,20 @@ $('#chat-form').addEventListener('submit', async e => {
   const input = $('#chat-input');
   const text = input.value.trim();
   if(!text || !currentChatUid) return;
-
   input.value = '';
   const chatId = [currentUid, currentChatUid].sort().join('_');
-
-  try {
-    await addDoc(collection(db, 'messages'), {
-      chatId, from: currentUid, fromName: currentName, to: currentChatUid, text, ts: serverTimestamp(), read: false
-    });
-  } catch(e) { showToast('Ошибка отправки', 'error'); }
+  try { await addDoc(collection(db, 'messages'), { chatId, from: currentUid, fromName: currentName, to: currentChatUid, text, ts: serverTimestamp(), read: false }); }
+  catch(e) { showToast('Ошибка отправки', 'error'); }
 });
 
 function renderInventory() {
   const grid = $('#inventory-grid');
-  if (!currentInventory.length) {
-    grid.innerHTML = '<p class="empty" style="grid-column: 1 / -1;">Инвентарь пуст</p>';
-    return;
-  }
+  if (!currentInventory.length) { grid.innerHTML = '<p class="empty" style="grid-column: 1 / -1;">Инвентарь пуст</p>'; return; }
   grid.innerHTML = '';
   currentInventory.forEach((item, index) => {
     const div = document.createElement('div');
     div.className = 'inv-item';
-    div.innerHTML = `
-      <div class="inv-icon">${item.icon}</div>
-      <div class="inv-name">${item.name}</div>
-      <div class="inv-rarity rarity-${item.rarity}">${RARITY_NAMES[item.rarity]}</div>
-      <div class="inv-actions">
-        <button class="inv-btn btn-sell" onclick="sellItem(${index})">${item.value} 🪙</button>
-        <button class="inv-btn btn-gift" onclick="openGiftModal(${index})">🎁</button>
-      </div>
-    `;
+    div.innerHTML = `<div class="inv-icon">${item.icon}</div><div class="inv-name">${item.name}</div><div class="inv-rarity rarity-${item.rarity}">${RARITY_NAMES[item.rarity]}</div><div class="inv-actions"><button class="inv-btn btn-sell" onclick="sellItem(${index})">${item.value} 🪙</button><button class="inv-btn btn-gift" onclick="openGiftModal(${index})">🎁</button></div>`;
     grid.appendChild(div);
   });
 }
@@ -1583,21 +1434,15 @@ $('#transfer-form').addEventListener('submit', async e=>{
   const amount = Number(f.amount.value);
   const comment = f.comment.value.trim();
   btn.disabled = true;
-
   try {
     if(!Number.isInteger(amount) || amount <= 0) throw new Error('Сумма должна быть > 0');
-
-    let toUid = null;
-    let toName = null;
-
+    let toUid = null, toName = null;
     if (transferByCard) {
       const cleanCard = recipientInput.replace(/\s/g, '');
       if(cleanCard.length !== 16) throw new Error('Номер карты должен быть 16 цифр');
-      
       const cardSnap = await getDoc(doc(db, 'cards', cleanCard));
       if(!cardSnap.exists()) throw new Error('Карта не найдена');
       toUid = cardSnap.data().uid;
-      
       const userSnap = await getDoc(doc(db, 'users', toUid));
       toName = userSnap.data().username;
     } else {
@@ -1608,9 +1453,7 @@ $('#transfer-form').addEventListener('submit', async e=>{
       toUid = nameSnap.data().uid;
       toName = recipientInput;
     }
-
     if(toUid === currentUid) throw new Error('Нельзя перевести себе');
-
     await runTransaction(db, async tx=>{
       const fromRef = doc(db,'users', currentUid);
       const toRef   = doc(db,'users', toUid);
@@ -1619,17 +1462,8 @@ $('#transfer-form').addEventListener('submit', async e=>{
       tx.update(fromRef, { balance: fromSnap.data().balance - amount });
       tx.update(toRef,   { balance: toSnap.data().balance + amount });
     });
-
-    await addDoc(collection(db,'transactions'), { 
-      from: currentUid, fromName: currentName, 
-      to: toUid, toName: toName, 
-      amount, comment: comment || '', ts: serverTimestamp() 
-    });
-
-    await addDoc(collection(db, 'notifications'), {
-      toUid: toUid, text: `Вам перевели ${amount} пятоков от ${currentName}${comment ? '. Комментарий: "'+comment+'"' : ''}`, icon: '💰', read: false, ts: serverTimestamp()
-    });
-
+    await addDoc(collection(db,'transactions'), { from: currentUid, fromName: currentName, to: toUid, toName: toName, amount, comment: comment || '', ts: serverTimestamp() });
+    await addDoc(collection(db, 'notifications'), { toUid: toUid, text: `Вам перевели ${amount} пятоков от ${currentName}${comment ? '. Комментарий: "'+comment+'"' : ''}`, icon: '💰', read: false, ts: serverTimestamp() });
     playSound('coin');
     showToast('Перевод выполнен ✅', 'success'); f.reset();
   } catch(err){ showToast(err.message, 'error'); } finally { btn.disabled = false; }
@@ -1643,10 +1477,8 @@ $('#gen-card-btn').addEventListener('click', async ()=>{
     const genCvv = Math.floor(100 + Math.random() * 900).toString();
     const year = (new Date().getFullYear() + Math.floor(Math.random() * 3) + 1).toString().slice(-2);
     const month = String(Math.floor(Math.random() * 12) + 1).padStart(2, '0');
-    
     await updateDoc(doc(db, 'users', currentUid), { card: { number: cleanNum, expiry: `${month}/${year}`, cvv: genCvv } });
     await setDoc(doc(db, 'cards', cleanNum), { uid: currentUid });
-
     playSound('win');
     showToast('Карта выпущена! 💳', 'success');
   } catch (err) { showToast('Ошибка', 'error'); btn.disabled = false; btn.textContent = 'Выпустить карту'; }
@@ -1669,19 +1501,9 @@ $('#game-form').addEventListener('submit', async e => {
       tx.update(uRef, { balance: win ? bal + bet : bal - bet });
     });
     await addDoc(collection(db, 'transactions'), { from: win ? 'bank' : currentUid, fromName: win ? 'Рулетка (Выигрыш)' : currentName, to: win ? currentUid : 'bank', toName: win ? currentName : 'Рулетка (Проигрыш)', amount: bet, ts: serverTimestamp() });
-    
-    await addDoc(collection(db, 'notifications'), {
-      toUid: currentUid, text: win ? `Вы выиграли ${bet} пятоков в рулетке!` : `Вы проиграли ${bet} пятоков в рулетке.`, icon: win ? '🎉' : '😢', read: false, ts: serverTimestamp()
-    });
-
-    if (win) {
-      playSound('win');
-      confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
-      showToast(`🎉 Победа! +${bet} пятоков!`, 'success');
-    } else {
-      playSound('lose');
-      showToast(`😢 Увы, -${bet} пятоков.`, 'error');
-    }
+    await addDoc(collection(db, 'notifications'), { toUid: currentUid, text: win ? `Вы выиграли ${bet} пятоков в рулетке!` : `Вы проиграли ${bet} пятоков в рулетке.`, icon: win ? '🎉' : '😢', read: false, ts: serverTimestamp() });
+    if (win) { playSound('win'); confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } }); showToast(`🎉 Победа! +${bet} пятоков!`, 'success'); }
+    else { playSound('lose'); showToast(`😢 Увы, -${bet} пятоков.`, 'error'); }
     f.reset();
   } catch (err) { showToast(err.message, 'error'); } finally { btn.disabled = false; btn.textContent = 'Крутить!'; }
 });
@@ -1689,17 +1511,14 @@ $('#game-form').addEventListener('submit', async e => {
 window.openCase = async function(caseType) {
   const price = caseType === 'basic' ? 500 : 2000;
   if (currentBalance < price) return showToast('Недостаточно пятоков!', 'error');
-
   const modal = $('#case-modal'); const iconEl = $('#case-opening-icon'); const resEl = $('#case-result');
   modal.hidden = false; resEl.hidden = true; iconEl.textContent = caseType === 'basic' ? '🎁' : '💎';
-  
   let ticks = 0;
   const anim = setInterval(() => {
     iconEl.textContent = ['🎁', '💎', '🍎', '📚', '🎧', '👑', '💻', '📱'][Math.floor(Math.random() * 8)];
     ticks++;
     if (ticks > 15) clearInterval(anim);
   }, 100);
-
   setTimeout(async () => {
     clearInterval(anim);
     try {
@@ -1707,39 +1526,33 @@ window.openCase = async function(caseType) {
       const roll = Math.random() * 100;
       let currentChance = 0;
       let droppedItem = pool[0];
-      
       for (const item of pool) {
         currentChance += item.chance;
         if (roll <= currentChance) { droppedItem = item; break; }
       }
-
       await runTransaction(db, async (tx) => {
         const uRef = doc(db, 'users', currentUid);
         const uSnap = await tx.get(uRef);
-        const bal = uSnap.data().balance;
+        const data = uSnap.data();
+        const bal = data.balance;
         if (bal < price) throw new Error('Недостаточно средств');
         const newItem = { ...droppedItem, uniqueId: Date.now().toString() };
-        tx.update(uRef, { balance: bal - price, inventory: arrayUnion(newItem) });
+        tx.update(uRef, { 
+          balance: bal - price, 
+          inventory: arrayUnion(newItem),
+          casesOpened: (data.casesOpened || 0) + 1
+        });
       });
-
-      await addDoc(collection(db, 'notifications'), {
-        toUid: currentUid, text: `Вы открыли кейс и получили: ${droppedItem.name} (${RARITY_NAMES[droppedItem.rarity]})`, icon: droppedItem.icon, read: false, ts: serverTimestamp()
-      });
-
+      await addDoc(collection(db, 'notifications'), { toUid: currentUid, text: `Вы открыли кейс и получили: ${droppedItem.name} (${RARITY_NAMES[droppedItem.rarity]})`, icon: droppedItem.icon, read: false, ts: serverTimestamp() });
       iconEl.textContent = droppedItem.icon;
       $('#res-icon').textContent = droppedItem.icon;
       $('#res-name').textContent = droppedItem.name;
       $('#res-rarity').textContent = RARITY_NAMES[droppedItem.rarity];
       $('#res-rarity').className = 'inv-rarity rarity-' + droppedItem.rarity;
       resEl.hidden = false;
-
       playSound('win');
       confetti({ particleCount: 150, spread: 90, origin: { y: 0.6 } });
-
-    } catch (err) {
-      closeCaseModal();
-      showToast(err.message, 'error');
-    }
+    } catch (err) { closeCaseModal(); showToast(err.message, 'error'); }
   }, 1600);
 }
 
@@ -1772,7 +1585,6 @@ window.openGiftModal = function(index) {
 }
 
 window.closeGiftModal = function() { $('#gift-modal-overlay').hidden = true; selectedGiftItem = null; }
-
 $('#gift-modal-overlay').addEventListener('click', (e) => { if (e.target === $('#gift-modal-overlay')) closeGiftModal(); });
 
 $('#gift-form').addEventListener('submit', async (e) => {
@@ -1782,34 +1594,20 @@ $('#gift-form').addEventListener('submit', async (e) => {
   if (!recipientName) return;
   const btn = e.target.querySelector('button[type="submit"]');
   btn.disabled = true; btn.textContent = 'Отправляем...';
-
   const nameLower = recipientName.toLowerCase();
-  if (nameLower === currentName.toLowerCase()) {
-    showToast('Нельзя подарить себе', 'error');
-    btn.disabled = false; btn.textContent = 'Подарить'; return;
-  }
-
+  if (nameLower === currentName.toLowerCase()) { showToast('Нельзя подарить себе', 'error'); btn.disabled = false; btn.textContent = 'Подарить'; return; }
   try {
     const nameSnap = await getDoc(doc(db, 'usernames', nameLower));
     if (!nameSnap.exists()) throw new Error('Пользователь не найден');
     const toUid = nameSnap.data().uid;
-
     await runTransaction(db, async (tx) => {
       const fromRef = doc(db, 'users', currentUid);
       const toRef = doc(db, 'users', toUid);
       tx.update(fromRef, { inventory: arrayRemove(selectedGiftItem) });
       tx.update(toRef, { inventory: arrayUnion(selectedGiftItem) });
     });
-
-    await addDoc(collection(db, 'transactions'), {
-      from: currentUid, fromName: currentName, to: toUid, toName: recipientName,
-      amount: 0, comment: `Подарок: ${selectedGiftItem.name}`, ts: serverTimestamp()
-    });
-
-    await addDoc(collection(db, 'notifications'), {
-      toUid: toUid, text: `Вам подарили предмет: ${selectedGiftItem.name} от ${currentName}`, icon: '🎁', read: false, ts: serverTimestamp()
-    });
-
+    await addDoc(collection(db, 'transactions'), { from: currentUid, fromName: currentName, to: toUid, toName: recipientName, amount: 0, comment: `Подарок: ${selectedGiftItem.name}`, ts: serverTimestamp() });
+    await addDoc(collection(db, 'notifications'), { toUid: toUid, text: `Вам подарили предмет: ${selectedGiftItem.name} от ${currentName}`, icon: '🎁', read: false, ts: serverTimestamp() });
     playSound('coin');
     showToast(`Вы подарили ${selectedGiftItem.name} пользователю ${recipientName}!`, 'success');
     closeGiftModal();
