@@ -96,7 +96,6 @@
   .bc-number.blurred, .bc-value.blurred { filter: blur(5px); }
   .bank-card:hover .bc-number.blurred, .bank-card:hover .bc-value.blurred { filter: blur(0); }
 
-  /* Скины для карт */
   .skin-neon { --card-bg: linear-gradient(135deg, #0f0c29, #302b63, #24243e); --card-text: #00f3ff; box-shadow: 0 0 20px rgba(0, 243, 255, 0.4); border-color: #00f3ff; }
   .skin-gold { --card-bg: linear-gradient(135deg, #1a1a1a, #4a3b1a, #1a1a1a); --card-text: #ffd700; box-shadow: 0 0 20px rgba(255, 215, 0, 0.4); border-color: #ffd700; }
   .skin-hacker { --card-bg: #000000; --card-text: #00ff00; box-shadow: 0 0 20px rgba(0, 255, 0, 0.4); border-color: #00ff00; font-family: monospace; }
@@ -263,7 +262,7 @@
   <section id="auth-screen" class="screen">
     <div class="logo">🐷</div>
     <h1>Piggy Bank</h1>
-    <p class="rate-badge">1 пятак = <b>$1 000</b> · новичкам — 1000 пятоков</p>
+    <p class="rate-badge">1 пятак = <b id="rate-badge-value">загрузка...</b> · новичкам — 1000 пятоков</p>
     <div class="card">
       <div class="tabs">
         <button class="tab active" data-tab="login" type="button">Вход</button>
@@ -303,7 +302,21 @@
       <div class="card balance-card">
         <div class="balance-label">Баланс</div>
         <div class="balance-value"><span id="balance">0</span> <span style="font-size:24px">пят.</span></div>
-        <div class="balance-usd" id="balance-usd">≈ 0 $</div>
+        <div class="balance-usd" id="balance-usd">≈ 0 ₽</div>
+      </div>
+
+      <!-- БЛОК РЕАЛЬНОГО КУРСА -->
+      <div class="card">
+        <div class="section-title">💱 Курс пятока (реальный)</div>
+        <div style="font-size: 28px; font-weight: 800; color: var(--gold); line-height: 1.2;">
+          1 пятак = <span id="pyatak-rate">—</span> ₽
+        </div>
+        <div style="font-size: 13px; color: var(--muted); margin-top: 4px;">
+          <span id="rate-change" style="color: var(--muted);">—</span> <span style="color: var(--muted);">за 7 дней</span>
+        </div>
+        <div style="height: 80px; margin-top: 10px; position: relative;">
+          <canvas id="rateChart"></canvas>
+        </div>
       </div>
 
       <div class="daily-bonus-card">
@@ -660,13 +673,113 @@ function playSound(type) {
   }
 }
 
+// --- РЕАЛЬНЫЙ КУРС ПЯТОКА ---
+let pyatakRubRate = 90000; // Фоллбэк, если API не ответит
+const fmtRub = n => Math.round(Number(n || 0) * pyatakRubRate).toLocaleString('ru-RU') + ' ₽';
+let pyatakRatesHistory = [];
+let rateChartInstance = null;
+
+async function loadPyatakRate() {
+  const cache = JSON.parse(localStorage.getItem('pyatakRateCache') || 'null');
+  if (cache && Date.now() - cache.ts < 3600000) {
+    pyatakRubRate = cache.rate;
+    updateRateUI();
+  }
+  
+  try {
+    const res = await fetch('https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json');
+    const data = await res.json();
+    pyatakRubRate = data.usd.rub * 1000;
+    localStorage.setItem('pyatakRateCache', JSON.stringify({ rate: pyatakRubRate, ts: Date.now() }));
+    updateRateUI();
+  } catch(e) { console.warn('Ошибка загрузки курса:', e); }
+  
+  loadRateHistory();
+}
+
+async function loadRateHistory() {
+  const dates = [];
+  const today = new Date();
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(today);
+    d.setDate(d.getDate() - i);
+    dates.push(d.toISOString().split('T')[0]);
+  }
+  const results = await Promise.all(dates.map(async date => {
+    try {
+      const r = await fetch(`https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@${date}/v1/currencies/usd.json`);
+      const d = await r.json();
+      return { date, rate: d.usd.rub * 1000 };
+    } catch(e) { return null; }
+  }));
+  pyatakRatesHistory = results.filter(r => r && r.rate);
+  renderRateChart();
+}
+
+function updateRateUI() {
+  const rateStr = Math.round(pyatakRubRate).toLocaleString('ru-RU');
+  const rateEl = document.getElementById('pyatak-rate');
+  const badgeEl = document.getElementById('rate-badge-value');
+  if (rateEl) rateEl.textContent = rateStr;
+  if (badgeEl) badgeEl.textContent = rateStr + ' ₽';
+  
+  if (typeof currentUserData !== 'undefined' && currentUserData) {
+    const balEl = document.getElementById('balance-usd');
+    if (balEl) balEl.textContent = '≈ ' + fmtRub(currentUserData.balance);
+  }
+}
+
+function renderRateChart() {
+  if (!pyatakRatesHistory.length) return;
+  const canvas = document.getElementById('rateChart');
+  if (!canvas) return;
+  
+  const labels = pyatakRatesHistory.map(r => r.date.slice(5));
+  const data = pyatakRatesHistory.map(r => r.rate);
+  
+  if (data.length >= 2) {
+    const change = ((data[data.length-1] - data[0]) / data[0]) * 100;
+    const el = document.getElementById('rate-change');
+    if (el) {
+      el.textContent = (change >= 0 ? '+' : '') + change.toFixed(2) + '%';
+      el.style.color = change >= 0 ? 'var(--green)' : 'var(--red)';
+    }
+  }
+  
+  if (rateChartInstance) {
+    rateChartInstance.data.labels = labels;
+    rateChartInstance.data.datasets[0].data = data;
+    rateChartInstance.update();
+    return;
+  }
+  
+  const ctx = canvas.getContext('2d');
+  rateChartInstance = new Chart(ctx, {
+    type: 'line',
+    data: { labels, datasets: [{
+      data,
+      borderColor: '#ffd166',
+      backgroundColor: 'rgba(255, 209, 102, 0.1)',
+      borderWidth: 2,
+      tension: 0.4,
+      fill: true,
+      pointRadius: 0
+    }]},
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: { x: { display: false }, y: { display: false } }
+    }
+  });
+}
+
+loadPyatakRate();
+
 // --- ОСТАЛЬНАЯ ЛОГИКА ---
-const RATE = 1000;
 const START_BALANCE = 1000;
 const $ = s => document.querySelector(s);
 
 const fmt    = n => Number(n || 0).toLocaleString('ru-RU');
-const fmtUsd = n => (Number(n || 0) * RATE).toLocaleString('ru-RU') + ' $';
 const esc    = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 const ITEMS_POOL = {
@@ -700,7 +813,6 @@ let unsubMessages = null, unsubUnread = null, unsubNotifs = null;
 let currentUserData = null;
 let myChart = null;
 let transferByCard = false;
-let allMyTransactions = [];
 
 function showToast(message, type = 'info') {
   const container = $('#toast-container');
@@ -838,7 +950,7 @@ onAuthStateChanged(auth, async user=>{
 function cleanupListeners(){
   unsubUser?.(); unsubSent?.(); unsubRecv?.(); unsubLeader?.(); unsubAdmin?.(); unsubUnread?.(); unsubNotifs?.();
   unsubUser = unsubSent = unsubRecv = unsubLeader = unsubAdmin = unsubUnread = unsubNotifs = null;
-  sentTx = []; recvTx = []; allMyTransactions = [];
+  sentTx = []; recvTx = [];
   if(unsubMessages) { unsubMessages(); unsubMessages = null; }
 }
 
@@ -851,7 +963,7 @@ function attachListeners(){
     currentInventory = data.inventory || [];
 
     $('#balance').textContent = fmt(data.balance);
-    $('#balance-usd').textContent = '≈ ' + fmtUsd(data.balance);
+    $('#balance-usd').textContent = '≈ ' + fmtRub(data.balance);
     $('#avatar').textContent = data.avatar || currentName[0].toUpperCase();
     $('#me').textContent = data.username;
     
@@ -999,7 +1111,6 @@ function attachListeners(){
   });
 }
 
-// --- РЕНДЕР СКИНОВ ---
 function renderSkins() {
   const grid = $('#skin-grid');
   if (!grid) return;
@@ -1037,7 +1148,6 @@ function renderSkins() {
   });
 }
 
-// --- ПОКУПКА / СМЕНА СКИНА ---
 window.buySkin = async function(skinId, price) {
   if (!currentUserData?.card) {
     return showToast('Сначала выпустите карту, чтобы менять её дизайн!', 'error');
@@ -1047,7 +1157,6 @@ window.buySkin = async function(skinId, price) {
   
   if (currentUserData.skin === skinId) return showToast('У вас уже установлен этот скин', 'info');
 
-  // Если скин уже куплен — просто надеваем
   if (unlocked.includes(skinId)) {
     try {
       await updateDoc(doc(db, 'users', currentUid), { skin: skinId });
@@ -1059,7 +1168,6 @@ window.buySkin = async function(skinId, price) {
     return;
   }
 
-  // Если скина нет — покупаем
   if (currentBalance < price) return showToast('Недостаточно пятоков!', 'error');
 
   try {
@@ -1085,7 +1193,6 @@ window.buySkin = async function(skinId, price) {
   }
 }
 
-// --- QR-КОД ---
 $('#show-qr-btn').addEventListener('click', () => {
   if (!currentUserData?.card) return;
   const cardNum = currentUserData.card.number;
@@ -1103,11 +1210,9 @@ $('#show-qr-btn').addEventListener('click', () => {
   $('#qr-modal').hidden = false;
 });
 
-// --- УВЕДОМЛЕНИЯ UI ---
 $('#notif-icon-btn').addEventListener('click', () => { $('#notif-overlay').hidden = false; });
 $('#notif-close-btn').addEventListener('click', () => { $('#notif-overlay').hidden = true; });
 
-// --- ПРОФИЛЬ ПОЛЬЗОВАТЕЛЯ UI ---
 window.openUserProfile = async function(uid) {
   const modal = $('#user-profile-modal');
   modal.hidden = false;
@@ -1136,7 +1241,6 @@ window.openUserProfile = async function(uid) {
       titleEl.style.display = 'none';
     }
 
-    // Отрисовка карты
     const cardContainer = $('#up-card-container');
     const upCardEl = $('#up-bank-card');
     if (u.card) {
