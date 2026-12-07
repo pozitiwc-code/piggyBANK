@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>🐷 Piggy Bank — мультипользовательский</title>
+<style>
+  :root{
+    --pink:#ff6b9d; --pink-2:#ff9a76; --gold:#ffd166;
+    --text:#f5eef8; --muted:#a99fb8;
+    --green:#4ade80; --red:#f87171;
+    --border:rgba(255,255,255,.1); --card:rgba(255,255,255,.05);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+    background:radial-gradient(circle at 20% 0%,#3a1d4d 0%,#1a1226 45%,#0f0a17 100%);
+    background-attachment:fixed;min-height:100vh;color:var(--text);
+    display:flex;justify-content:center;padding:24px 16px 64px;-webkit-font-smoothing:antialiased;
+  }
+  .app{width:100%;max-width:480px}
+  .screen{display:flex;flex-direction:column;gap:16px;animation:fade .25s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .logo{font-size:64px;text-align:center;line-height:1;filter:drop-shadow(0 8px 24px rgba(255,107,157,.4))}
+  h1{text-align:center;font-size:32px;font-weight:800;
+    background:linear-gradient(135deg,var(--pink),var(--gold));
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  .rate-badge{text-align:center;color:var(--muted);font-size:14px}
+  .rate-badge b{color:var(--gold)}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:20px;backdrop-filter:blur(12px)}
+  .tabs{display:flex;gap:4px;margin-bottom:16px;background:rgba(0,0,0,.3);padding:4px;border-radius:12px}
+  .tab{flex:1;padding:10px;border:0;background:transparent;color:var(--muted);
+    border-radius:9px;cursor:pointer;font-size:14px;font-weight:600;transition:.2s;font-family:inherit}
+  .tab.active{background:linear-gradient(135deg,var(--pink),var(--pink-2));color:#fff}
+  form{display:flex;flex-direction:column;gap:10px}
+  input{padding:13px 14px;border-radius:12px;border:1px solid var(--border);
+    background:rgba(0,0,0,.3);color:var(--text);font-size:15px;outline:none;transition:.2s;font-family:inherit}
+  input::placeholder{color:#6d6379}
+  input:focus{border-color:var(--pink);box-shadow:0 0 0 3px rgba(255,107,157,.15)}
+  input[type=number]::-webkit-outer-spin-button,
+  input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  .btn{padding:13px;border-radius:12px;border:0;font-size:15px;font-weight:600;cursor:pointer;transition:.15s;font-family:inherit}
+  .btn:active{transform:scale(.98)}
+  .btn.primary{background:linear-gradient(135deg,var(--pink),var(--pink-2));color:#fff;
+    box-shadow:0 8px 24px -8px rgba(255,107,157,.7)}
+  .btn.primary:disabled{opacity:.55;cursor:not-allowed;box-shadow:none}
+  .msg{font-size:14px;text-align:center;min-height:20px;margin-top:12px;line-height:1.4}
+  .msg.error{color:var(--red)} .msg.ok{color:var(--green)}
+  .topbar{display:flex;justify-content:space-between;align-items:center}
+  .who{display:flex;align-items:center;gap:10px;font-weight:700}
+  .who .avatar{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;
+    background:linear-gradient(135deg,var(--pink),var(--pink-2));font-size:16px;text-transform:uppercase}
+  .logout{background:transparent;border:1px solid var(--border);color:var(--muted);
+    padding:8px 14px;border-radius:10px;cursor:pointer;font-size:13px;font-family:inherit;transition:.2s}
+  .logout:hover{border-color:var(--red);color:var(--red)}
+  .balance-card{background:linear-gradient(135deg,rgba(255,107,157,.22),rgba(255,209,102,.12));
+    border:1px solid rgba(255,107,157,.3)}
+  .balance-label{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px}
+  .balance-value{font-size:46px;font-weight:800;line-height:1.15;letter-spacing:-1px;
+    background:linear-gradient(135deg,#fff,var(--gold));
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  .balance-usd{color:var(--muted);font-size:14px}
+  .section-title{font-size:12px;text-transform:uppercase;letter-spacing:1.5px;
+    color:var(--muted);margin-bottom:14px;font-weight:600}
+  .history{list-style:none;display:flex;flex-direction:column;gap:8px;max-height:340px;overflow-y:auto}
+  .history::-webkit-scrollbar{width:6px}
+  .history::-webkit-scrollbar-thumb{background:rgba(255,255,255,.15);border-radius:3px}
+  .tx{display:flex;align-items:center;gap:12px;padding:11px 12px;background:rgba(0,0,0,.25);border-radius:12px}
+  .tx-icon{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;flex-shrink:0;font-size:16px}
+  .tx.in .tx-icon{background:rgba(74,222,128,.18);color:var(--green)}
+  .tx.out .tx-icon{background:rgba(248,113,113,.18);color:var(--red)}
+  .tx-body{flex:1;min-width:0}
+  .tx-title{font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .tx-date{font-size:12px;color:var(--muted)}
+  .tx-amount{font-weight:700;white-space:nowrap;font-size:15px}
+  .tx.in .tx-amount{color:var(--green)} .tx.out .tx-amount{color:var(--red)}
+  .empty{text-align:center;color:var(--muted);font-size:14px;padding:20px 0}
+  [hidden]{display:none !important}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <section id="auth-screen" class="screen">
+    <div class="logo">🐷</div>
+    <h1>Piggy Bank</h1>
+    <p class="rate-badge">1 пятак = <b>$1 000</b> · новичкам — 1000 пятоков</p>
+
+    <div class="card">
+      <div class="tabs">
+        <button class="tab active" data-tab="login" type="button">Вход</button>
+        <button class="tab" data-tab="register" type="button">Регистрация</button>
+      </div>
+
+      <form id="login-form" autocomplete="on">
+        <input name="email" type="email" placeholder="Email" required>
+        <input name="password" type="password" placeholder="Пароль" required>
+        <button class="btn primary" type="submit">Войти</button>
+      </form>
+
+      <form id="register-form" hidden autocomplete="on">
+        <input name="username" placeholder="Логин (3–20 символов)" required minlength="3" maxlength="20">
+        <input name="email" type="email" placeholder="Email" required>
+        <input name="password" type="password" placeholder="Пароль (мин. 6 символов)" required minlength="6">
+        <button class="btn primary" type="submit">Зарегистрироваться</button>
+      </form>
+
+      <p id="auth-msg" class="msg"></p>
+    </div>
+  </section>
+
+  <section id="dash-screen" class="screen" hidden>
+    <div class="topbar">
+      <div class="who">
+        <div class="avatar" id="avatar">?</div>
+        <span id="me">—</span>
+      </div>
+      <button class="logout" id="logout-btn" type="button">Выйти</button>
+    </div>
+
+    <div class="card balance-card">
+      <div class="balance-label">Баланс</div>
+      <div class="balance-value"><span id="balance">0</span> <span style="font-size:24px">пят.</span></div>
+      <div class="balance-usd" id="balance-usd">≈ 0 $</div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">Перевод пятоков</div>
+      <form id="transfer-form">
+        <input name="recipient" placeholder="Логин получателя" required maxlength="20">
+        <input name="amount" type="number" placeholder="Сумма (пятоков)" required min="1" step="1">
+        <button class="btn primary" type="submit">Перевести</button>
+      </form>
+      <p id="transfer-msg" class="msg"></p>
+    </div>
+
+    <div class="card">
+      <div class="section-title">История операций</div>
+      <ul class="history" id="history"><li class="empty">Загрузка…</li></ul>
+    </div>
+  </section>
+
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import {
+  getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
+  signOut, onAuthStateChanged, deleteUser, updateProfile
+} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import {
+  getFirestore, doc, getDoc, setDoc, runTransaction,
+  collection, query, where, orderBy, limit, onSnapshot, addDoc, serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+/* ==== 1. ВСТАВЬТЕ СВОЙ КОНФИГ СЮДА ==== */
+const firebaseConfig = {
+  apiKey: "ВАШ_API_KEY",
+  authDomain: "ВАШ_ПРОЕКТ.firebaseapp.com",
+  projectId: "ВАШ_ПРОЕКТ",
+  storageBucket: "ВАШ_ПРОЕКТ.appspot.com",
+  messagingSenderId: "ВАШ_SENDER_ID",
+  appId: "ВАШ_APP_ID"
+};
+/* ====================================== */
+
+const app  = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db   = getFirestore(app);
+
+const RATE = 1000;
+const START_BALANCE = 1000;
+const $ = s => document.querySelector(s);
+
+const fmt    = n => Number(n || 0).toLocaleString('ru-RU');
+const fmtUsd = n => (Number(n || 0) * RATE).toLocaleString('ru-RU') + ' $';
+const esc    = s => String(s).replace(/[&<>"']/g,
+  c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const setMsg = (el, text, type='') => { el.textContent = text; el.className = 'msg' + (type?' '+type:''); };
+
+function ruAuthError(err){
+  const m = {
+    'auth/email-already-in-use':'Этот email уже зарегистрирован',
+    'auth/invalid-email':'Некорректный email',
+    'auth/weak-password':'Слишком слабый пароль',
+    'auth/user-not-found':'Пользователь не найден',
+    'auth/wrong-password':'Неверный пароль',
+    'auth/invalid-credential':'Неверный email или пароль',
+    'auth/too-many-requests':'Слишком много попыток, подождите'
+  };
+  return m[err.code] || err.message;
+}
+
+/* ---- состояние ---- */
+let currentUid = null;
+let currentName = '';
+let unsubUser = null, unsubSent = null, unsubRecv = null;
+let sentTx = [], recvTx = [];
+
+/* ---- UI ---- */
+function showAuth(){ $('#auth-screen').hidden=false; $('#dash-screen').hidden=true; }
+function showDash(){ $('#auth-screen').hidden=true;  $('#dash-screen').hidden=false; }
+
+/* ---- вкладки ---- */
+document.querySelectorAll('.tab').forEach(tab=>{
+  tab.addEventListener('click', ()=>{
+    document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+    tab.classList.add('active');
+    const isLogin = tab.dataset.tab === 'login';
+    $('#login-form').hidden = !isLogin;
+    $('#register-form').hidden = isLogin;
+    setMsg($('#auth-msg'), '');
+  });
+});
+
+/* ---- регистрация ---- */
+$('#register-form').addEventListener('submit', async e=>{
+  e.preventDefault();
+  const f = e.target, btn = f.querySelector('button');
+  btn.disabled = true; setMsg($('#auth-msg'), 'Создаём аккаунт…');
+  const username = f.username.value.trim();
+  const email    = f.email.value.trim();
+  const password = f.password.value;
+  const nameLower = username.toLowerCase();
+
+  try {
+    if(!/^[a-zA-Zа-яА-Я0-9_]+$/.test(username))
+      throw new Error('Логин: только буквы, цифры и _');
+
+    // проверка занятости логина
+    const nameSnap = await getDoc(doc(db,'usernames', nameLower));
+    if (nameSnap.exists()) throw new Error('Этот логин уже занят');
+
+    // создаём auth-пользователя
+    const cred = await createUserWithEmailAndPassword(auth, email, password);
+    const uid = cred.user.uid;
+
+    try {
+      await updateProfile(cred.user, { displayName: username });
+      // пишем профиль + резерв логина
+      await setDoc(doc(db,'users', uid), {
+        username, usernameLower: nameLower, email,
+        balance: START_BALANCE, created: serverTimestamp()
+      });
+      await setDoc(doc(db,'usernames', nameLower), { uid });
+    } catch (err) {
+      // откат: если не удалось занять логин — удаляем auth-пользователя
+      try { await deleteUser(cred.user); } catch {}
+      throw err;
+    }
+
+    setMsg($('#auth-msg'), 'Аккаунт создан! Начислено 1000 пятоков.', 'ok');
+    f.reset();
+  } catch(err){
+    setMsg($('#auth-msg'), err.message?.includes('логин') || err.message?.includes('Логин')
+      ? err.message : ruAuthError(err), 'error');
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+/* ---- вход ---- */
+$('#login-form').addEventListener('submit', async e=>{
+  e.preventDefault();
+  const f = e.target, btn = f.querySelector('button');
+  btn.disabled = true; setMsg($('#auth-msg'), 'Входим…');
+  try {
+    await signInWithEmailAndPassword(auth, f.email.value.trim(), f.password.value);
+    f.reset(); setMsg($('#auth-msg'), '');
+  } catch(err){
+    setMsg($('#auth-msg'), ruAuthError(err), 'error');
+  } finally { btn.disabled = false; }
+});
+
+/* ---- выход ---- */
+$('#logout-btn').addEventListener('click', ()=> signOut(auth));
+
+/* ---- следим за состоянием авторизации ---- */
+onAuthStateChanged(auth, async user=>{
+  cleanupListeners();
+  if(!user){ currentUid=null; currentName=''; showAuth(); return; }
+
+  currentUid = user.uid;
+  const snap = await getDoc(doc(db,'users', currentUid));
+  if(!snap.exists()){ await signOut(auth); return; }
+  currentName = snap.data().username;
+
+  $('#avatar').textContent = currentName[0];
+  $('#me').textContent = currentName;
+  showDash();
+  attachListeners();
+});
+
+/* ---- живые обновления ---- */
+function cleanupListeners(){
+  unsubUser?.(); unsubSent?.(); unsubRecv?.();
+  unsubUser = unsubSent = unsubRecv = null;
+  sentTx = []; recvTx = [];
+}
+
+function attachListeners(){
+  // баланс
+  unsubUser = onSnapshot(doc(db,'users', currentUid), snap=>{
+    if(!snap.exists()) return;
+    const b = snap.data().balance;
+    $('#balance').textContent = fmt(b);
+    $('#balance-usd').textContent = '≈ ' + fmtUsd(b);
+  });
+
+  // отправленные
+  unsubSent = onSnapshot(
+    query(collection(db,'transactions'), where('from','==',currentUid), orderBy('ts','desc'), limit(30)),
+    snap => { sentTx = snap.docs.map(d=>({id:d.id,...d.data()})); renderHistory(); }
+  );
+
+  // полученные
+  unsubRecv = onSnapshot(
+    query(collection(db,'transactions'), where('to','==',currentUid), orderBy('ts','desc'), limit(30)),
+    snap => { recvTx = snap.docs.map(d=>({id:d.id,...d.data()})); renderHistory(); }
+  );
+}
+
+/* ---- история ---- */
+function renderHistory(){
+  const all = [
+    ...sentTx.map(t=>({...t, incoming:false})),
+    ...recvTx.map(t=>({...t, incoming:true}))
+  ].sort((a,b)=> (b.ts?.seconds||0) - (a.ts?.seconds||0)).slice(0,30);
+
+  const list = $('#history');
+  if(!all.length){ list.innerHTML = '<li class="empty">Пока нет операций</li>'; return; }
+
+  list.innerHTML = '';
+  const frag = document.createDocumentFragment();
+  for(const t of all){
+    const li = document.createElement('li');
+    li.className = 'tx ' + (t.incoming ? 'in' : 'out');
+    const date = t.ts?.toDate ? t.ts.toDate().toLocaleString('ru-RU') : '—';
+    li.innerHTML = `
+      <div class="tx-icon">${t.incoming ? '↓' : '↑'}</div>
+      <div class="tx-body">
+        <div class="tx-title">${t.incoming ? 'От ' + esc(t.fromName||'?') : 'Для ' + esc(t.toName||'?')}</div>
+        <div class="tx-date">${date}</div>
+      </div>
+      <div class="tx-amount">${t.incoming ? '+' : '−'}${fmt(t.amount)}</div>`;
+    frag.appendChild(li);
+  }
+  list.appendChild(frag);
+}
+
+/* ---- перевод ---- */
+$('#transfer-form').addEventListener('submit', async e=>{
+  e.preventDefault();
+  const f = e.target, btn = f.querySelector('button');
+  const recipient = f.recipient.value.trim();
+  const amount = Number(f.amount.value);
+
+  btn.disabled = true;
+  setMsg($('#transfer-msg'), 'Отправляем…');
+  try {
+    if(!Number.isInteger(amount) || amount <= 0)
+      throw new Error('Сумма должна быть целым положительным числом');
+
+    const nameLower = recipient.toLowerCase();
+    if(nameLower === currentName.toLowerCase())
+      throw new Error('Нельзя перевести самому себе');
+
+    const nameSnap = await getDoc(doc(db,'usernames', nameLower));
+    if(!nameSnap.exists()) throw new Error('Получатель не найден');
+    const toUid = nameSnap.data().uid;
+
+    // атомарное списание/начисление
+    await runTransaction(db, async tx=>{
+      const fromRef = doc(db,'users', currentUid);
+      const toRef   = doc(db,'users', toUid);
+      const fromSnap = await tx.get(fromRef);
+      const toSnap   = await tx.get(toRef);
+      if(!fromSnap.exists() || !toSnap.exists()) throw new Error('Пользователь не найден');
+
+      const fromBal = fromSnap.data().balance;
+      const toBal   = toSnap.data().balance;
+      if(fromBal < amount) throw new Error('Недостаточно пятоков');
+
+      tx.update(fromRef, { balance: fromBal - amount });
+      tx.update(toRef,   { balance: toBal   + amount });
+    });
+
+    // запись в историю
+    await addDoc(collection(db,'transactions'), {
+      from: currentUid, fromName: currentName,
+      to: toUid,        toName: recipient,
+      amount, ts: serverTimestamp()
+    });
+
+    setMsg($('#transfer-msg'), 'Перевод выполнен ✅', 'ok');
+    f.reset();
+  } catch(err){
+    setMsg($('#transfer-msg'), err.message || 'Ошибка перевода', 'error');
+  } finally {
+    btn.disabled = false;
+  }
+});
+</script>
+</body>
+</html>
