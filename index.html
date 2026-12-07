@@ -317,15 +317,15 @@ function attachListeners(){
     $('#balance-usd').textContent = '≈ ' + fmtUsd(b);
   });
 
-  // отправленные
+   // отправленные
   unsubSent = onSnapshot(
-    query(collection(db,'transactions'), where('from','==',currentUid), orderBy('ts','desc'), limit(30)),
+    query(collection(db,'transactions'), where('from','==',currentUid), limit(50)),
     snap => { sentTx = snap.docs.map(d=>({id:d.id,...d.data()})); renderHistory(); }
   );
 
   // полученные
   unsubRecv = onSnapshot(
-    query(collection(db,'transactions'), where('to','==',currentUid), orderBy('ts','desc'), limit(30)),
+    query(collection(db,'transactions'), where('to','==',currentUid), limit(50)),
     snap => { recvTx = snap.docs.map(d=>({id:d.id,...d.data()})); renderHistory(); }
   );
 }
