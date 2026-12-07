@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>🐷 Piggy Bank</title>
-<!-- Подключаем Chart.js для графика -->
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <style>
   :root {
@@ -74,12 +73,10 @@
   .section-title{font-size:12px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);margin-bottom:14px;font-weight:600}
   [hidden]{display:none !important}
 
-  /* --- БОНУС --- */
   .daily-bonus-card { display: flex; align-items: center; justify-content: space-between; background: linear-gradient(135deg, rgba(255,209,102,0.1), rgba(255,107,157,0.1)); border: 1px dashed var(--gold); padding: 15px; border-radius: 16px; }
   .daily-bonus-text { font-size: 13px; color: var(--muted); }
   .daily-bonus-text b { color: var(--gold); font-size: 16px; }
 
-  /* --- КАРТА --- */
   .bank-card-container { perspective: 1000px; margin-bottom: 10px; }
   .bank-card {background: linear-gradient(135deg, #2a1b38, #4a2040);border-radius: 16px; padding: 20px; color: #fff; position: relative; overflow: hidden;border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 10px 30px -10px rgba(0,0,0,0.5);cursor: pointer; transition: transform 0.1s;}
   .bc-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; font-weight: 700; font-size: 16px; letter-spacing: 1px; }
@@ -90,10 +87,8 @@
   .bc-number.blurred, .bc-value.blurred { filter: blur(5px); }
   .bank-card:hover .bc-number.blurred, .bank-card:hover .bc-value.blurred { filter: blur(0); }
 
-  /* --- ГРАФИК --- */
   .chart-container { height: 150px; width: 100%; margin-top: 10px; }
 
-  /* --- ИСТОРИЯ --- */
   .history{list-style:none;display:flex;flex-direction:column;gap:8px;max-height:400px;overflow-y:auto}
   .tx{display:flex;align-items:center;gap:12px;padding:11px 12px;background:var(--input-bg);border-radius:12px}
   .tx-icon{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;flex-shrink:0;font-size:16px}
@@ -107,7 +102,6 @@
   .tx.in .tx-amount{color:var(--green)} .tx.out .tx-amount{color:var(--red)}
   .empty{text-align:center;color:var(--muted);font-size:14px;padding:20px 0}
 
-  /* --- ЛИДЕРБОРД --- */
   .leader-item { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); }
   .leader-item:last-child { border-bottom: none; }
   .leader-rank { font-size: 16px; font-weight: 800; color: var(--gold); width: 24px; text-align: center; }
@@ -116,10 +110,10 @@
   .user-title { font-size: 10px; padding: 2px 6px; border-radius: 4px; text-transform: uppercase; font-weight: 800; }
   .title-admin { background: rgba(248,113,113,.2); color: var(--red); }
   .title-boar { background: rgba(168,85,247,.2); color: var(--purple); }
+  .title-custom { background: rgba(255, 209, 102, 0.2); color: var(--gold); }
   .leader-bal { font-weight: 800; color: var(--gold); font-size: 14px; }
   .leader-me { background: rgba(255,107,157,0.1); border-radius: 8px; padding: 10px; margin: 0 -10px; border-bottom: none !important; }
 
-  /* --- ПРОФИЛЬ --- */
   .profile-row { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--border); }
   .profile-label { color: var(--muted); font-size: 14px; }
   .profile-value { font-weight: 600; }
@@ -135,7 +129,6 @@
   input:checked + .slider { background-color: var(--pink); }
   input:checked + .slider:before { transform: translateX(20px); background-color: #fff; }
 
-  /* --- КЕЙСЫ И ИНВЕНТАРЬ --- */
   .case-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .case-card { background: var(--input-bg); border: 1px solid var(--border); border-radius: 12px; padding: 15px; text-align: center; cursor: pointer; transition: .2s; }
   .case-card:hover { border-color: var(--gold); transform: translateY(-2px); }
@@ -157,7 +150,6 @@
   .btn-sell { background: rgba(74,222,128,0.2); color: var(--green); }
   .btn-gift { background: rgba(96,165,250,0.2); color: var(--blue); }
 
-  /* --- МОДАЛКИ --- */
   .case-modal { position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 1000; display: flex; flex-direction: column; align-items: center; justify-content: center; backdrop-filter: blur(5px); }
   .case-opening { font-size: 80px; animation: pop 0.5s ease infinite alternate; }
   @keyframes pop { from { transform: scale(0.9); } to { transform: scale(1.1); } }
@@ -170,7 +162,6 @@
   .custom-modal .modal-icon { font-size: 48px; text-align: center; display: block; margin-bottom: 10px; }
   .modal-actions { display: flex; gap: 10px; margin-top: 20px; }
 
-  /* --- АДМИН ПАНЕЛЬ --- */
   .admin-user-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border); gap: 10px; }
   .admin-user-info { flex: 1; display: flex; flex-direction: column; }
   .admin-user-name { font-weight: 700; font-size: 14px; }
@@ -182,7 +173,6 @@
   .admin-btn.minus { background: rgba(248,113,113,0.2); color: var(--red); }
   .admin-title-select { padding: 4px; border-radius: 4px; font-size: 11px; }
 
-  /* --- ЧАТ --- */
   .chat-overlay { position: fixed; inset: 0; background: var(--bg-main); z-index: 3000; display: flex; flex-direction: column; animation: slideLeft .2s ease; }
   @keyframes slideLeft { from { transform: translateX(100%); } to { transform: translateX(0); } }
   .chat-header { display: flex; justify-content: space-between; align-items: center; padding: 16px; border-bottom: 1px solid var(--border); background: var(--nav-bg); backdrop-filter: blur(10px); }
@@ -211,14 +201,12 @@
   .chat-input-area button { background: var(--pink); color: white; border: 0; border-radius: 50%; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; font-size: 18px; cursor: pointer; transition: .2s; }
   .chat-input-area button:active { transform: scale(0.9); }
 
-  /* НАВИГАЦИЯ */
   .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--nav-bg); backdrop-filter: blur(20px); border-top: 1px solid var(--border); display: flex; justify-content: center; padding: 10px 0 calc(10px + env(safe-area-inset-bottom)); z-index: 100; }
   .nav-container { display: flex; width: 100%; max-width: 480px; justify-content: space-around; }
   .nav-item { background: transparent; border: 0; color: var(--muted); cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; font-family: inherit; font-size: 11px; font-weight: 600; transition: .2s; padding: 8px 10px; border-radius: 12px; }
   .nav-item.active { color: var(--pink); }
   .nav-icon { font-size: 20px; line-height: 1; }
 
-  /* TOASTS */
   #toast-container { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); z-index: 9999; display: flex; flex-direction: column; gap: 10px; width: 90%; max-width: 400px; pointer-events: none; }
   .toast { padding: 14px 20px; border-radius: 12px; font-weight: 600; font-size: 14px; text-align: center; color: #fff; box-shadow: 0 10px 25px rgba(0,0,0,0.3); animation: slideDown 0.3s ease, fadeOut 0.3s ease 2.7s forwards; pointer-events: auto; }
   .toast.success { background: linear-gradient(135deg, #4ade80, #22c55e); }
@@ -232,7 +220,6 @@
 <div id="toast-container"></div>
 
 <div class="app">
-  <!-- АВТОРИЗАЦИЯ -->
   <section id="auth-screen" class="screen">
     <div class="logo">🐷</div>
     <h1>Piggy Bank</h1>
@@ -257,7 +244,6 @@
     </div>
   </section>
 
-  <!-- ЛИЧНЫЙ КАБИНЕТ -->
   <section id="dash-screen" class="screen" hidden>
     <div class="topbar">
       <div class="who"><div class="avatar" id="avatar">?</div><span id="me">—</span><span id="my-title" class="user-title" style="display:none;"></span></div>
@@ -267,7 +253,6 @@
       </button>
     </div>
 
-    <!-- ГЛАВНЫЙ -->
     <div id="view-main" class="view">
       <div class="card balance-card">
         <div class="balance-label">Баланс</div>
@@ -275,7 +260,6 @@
         <div class="balance-usd" id="balance-usd">≈ 0 $</div>
       </div>
 
-      <!-- ЕЖЕДНЕВНЫЙ БОНУС -->
       <div class="daily-bonus-card">
         <div>
           <div class="daily-bonus-text">Ежедневный бонус</div>
@@ -284,7 +268,6 @@
         <button class="btn primary" id="daily-bonus-btn" style="padding: 8px 16px; font-size: 14px;">Забрать</button>
       </div>
 
-      <!-- ГРАФИК -->
       <div class="card">
         <div class="section-title">📈 История баланса</div>
         <div class="chart-container">
@@ -316,7 +299,6 @@
       </div>
     </div>
 
-    <!-- ПЛАТЕЖИ -->
     <div id="view-pay" class="view" hidden>
       <div class="card">
         <div class="section-title">Перевод пятоков</div>
@@ -345,7 +327,6 @@
       </div>
     </div>
 
-    <!-- КЕЙСЫ -->
     <div id="view-cases" class="view" hidden>
       <div class="card">
         <div class="section-title">📦 Магазин кейсов</div>
@@ -370,7 +351,6 @@
       </div>
     </div>
 
-    <!-- АДМИН ПАНЕЛЬ -->
     <div id="view-admin" class="view" hidden>
       <div class="card">
         <div class="section-title">🛡️ Админ-панель (Выдача средств и титулов)</div>
@@ -378,7 +358,6 @@
       </div>
     </div>
 
-    <!-- ПРОФИЛЬ -->
     <div id="view-profile" class="view" hidden>
       <div class="card">
         <div class="section-title">Мой профиль</div>
@@ -398,7 +377,6 @@
     </div>
   </section>
 
-  <!-- НАВИГАЦИЯ -->
   <nav class="bottom-nav" id="bottom-nav" hidden>
     <div class="nav-container">
       <button class="nav-item active" data-view="main"><span class="nav-icon">🏠</span><span>Главный</span></button>
@@ -410,7 +388,6 @@
   </nav>
 </div>
 
-<!-- ЧАТ ОКНО -->
 <div id="chat-overlay" class="chat-overlay" hidden>
   <div class="chat-header">
     <h2>Сообщения</h2>
@@ -436,7 +413,6 @@
   </div>
 </div>
 
-<!-- МОДАЛКИ -->
 <div id="case-modal" class="case-modal" hidden>
   <div class="case-opening" id="case-opening-icon">🎁</div>
   <div class="case-result" id="case-result" hidden>
@@ -573,7 +549,7 @@ document.querySelectorAll('.nav-item').forEach(btn => {
 
 document.querySelectorAll('.tab').forEach(tab=>{
   tab.addEventListener('click', ()=>{
-    if (tab.id === 'tab-transfer-login' || tab.id === 'tab-transfer-card') return; // Игнорируем вкладки перевода
+    if (tab.id === 'tab-transfer-login' || tab.id === 'tab-transfer-card') return;
     document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
     tab.classList.add('active');
     const isLogin = tab.dataset.tab === 'login';
@@ -582,7 +558,6 @@ document.querySelectorAll('.tab').forEach(tab=>{
   });
 });
 
-// Переключатель перевода по карте/логину
 $('#tab-transfer-login').addEventListener('click', () => {
   $('#tab-transfer-login').classList.add('active'); $('#tab-transfer-card').classList.remove('active');
   transferByCard = false;
@@ -675,22 +650,20 @@ function attachListeners(){
     $('#avatar').textContent = data.avatar || currentName[0].toUpperCase();
     $('#me').textContent = data.username;
     
-    // Титул
     const titleEl = $('#my-title');
     const profTitleEl = $('#prof-title');
     if (data.title) {
       titleEl.textContent = data.title;
-      titleEl.className = 'user-title ' + (data.title === 'БОСС' ? 'title-admin' : 'title-boar');
+      titleEl.className = 'user-title ' + (data.title === 'БОСС' ? 'title-admin' : (data.title === 'Хряк Админа' ? 'title-boar' : 'title-custom'));
       titleEl.style.display = 'inline-block';
       profTitleEl.textContent = data.title;
-      profTitleEl.className = 'profile-value user-title ' + (data.title === 'БОСС' ? 'title-admin' : 'title-boar');
+      profTitleEl.className = 'profile-value user-title ' + (data.title === 'БОСС' ? 'title-admin' : (data.title === 'Хряк Админа' ? 'title-boar' : 'title-custom'));
     } else {
       titleEl.style.display = 'none';
       profTitleEl.textContent = 'Нет';
       profTitleEl.className = 'profile-value';
     }
 
-    // Ежедневный бонус (проверка)
     updateBonusUI(data);
 
     if (data.card) {
@@ -724,7 +697,7 @@ function attachListeners(){
       const isMe = docSnap.id === currentUid;
       let titleHtml = '';
       if (u.title) {
-        titleHtml = `<span class="user-title ${u.title === 'БОСС' ? 'title-admin' : 'title-boar'}">${esc(u.title)}</span>`;
+        titleHtml = `<span class="user-title ${u.title === 'БОСС' ? 'title-admin' : (u.title === 'Хряк Админа' ? 'title-boar' : 'title-custom')}">${esc(u.title)}</span>`;
       }
       const div = document.createElement('div');
       div.className = 'leader-item' + (isMe ? ' leader-me' : '');
@@ -763,7 +736,6 @@ function attachListeners(){
     });
   }
 
-  // Слушатель непрочитанных сообщений (показываем красную точку)
   unsubUnread = onSnapshot(query(collection(db, 'messages'), where('to', '==', currentUid)), snap => {
     let unreadCount = 0;
     snap.forEach(doc => { if(!doc.data().read) unreadCount++; });
@@ -772,14 +744,12 @@ function attachListeners(){
   });
 }
 
-// --- ЕЖЕДНЕВНЫЙ БОНУС ---
 function updateBonusUI(data) {
   const now = Date.now();
   const lastBonus = data.lastBonusTime?.toMillis() || 0;
   const diffHours = (now - lastBonus) / (1000 * 60 * 60);
   let streak = data.bonusStreak || 0;
   
-  // Если прошло больше 48 часов, серия сбрасывается
   if (diffHours > 48) streak = 0;
 
   const btn = $('#daily-bonus-btn');
@@ -828,7 +798,6 @@ $('#daily-bonus-btn').addEventListener('click', async () => {
   } catch(e) { showToast('Ошибка', 'error'); }
 });
 
-// --- АДМИНКА (Титулы) ---
 window.adminSetTitle = async function(targetUid, title) {
   try {
     await updateDoc(doc(db, 'users', targetUid), { title });
@@ -864,30 +833,23 @@ window.adminAdd = async function(targetUid, multiplier) {
   } catch(e) { showToast(e.message, 'error'); }
 }
 
-// --- ГРАФИК ---
 function updateChart() {
   const allTx = [...sentTx, ...recvTx];
-  allTx.sort((a,b)=> (a.ts?.seconds||0) - (b.ts?.seconds||0)); // Сортируем по возрастанию времени
+  allTx.sort((a,b)=> (a.ts?.seconds||0) - (b.ts?.seconds||0));
 
   let current = currentBalance;
   const labels = ['Сейчас'];
   const dataPoints = [current];
 
-  // Идем с конца (от текущего момента назад к прошлому)
   for (let i = allTx.length - 1; i >= 0; i--) {
     const t = allTx[i];
     const isIncoming = t.to === currentUid;
-    // Откатываем баланс назад
-    if (isIncoming) {
-      current -= t.amount;
-    } else {
-      current += t.amount;
-    }
+    if (isIncoming) current -= t.amount;
+    else current += t.amount;
     labels.unshift(t.ts?.toDate ? t.ts.toDate().toLocaleDateString('ru-RU', {month:'short', day:'numeric'}) : '...');
     dataPoints.unshift(current);
   }
 
-  // Оставляем последние 10 точек, чтобы график не был перегружен
   const recentLabels = labels.slice(-10);
   const recentData = dataPoints.slice(-10);
 
@@ -934,7 +896,6 @@ function updateChart() {
   });
 }
 
-// --- ЧАТ ЛОГИКА ---
 $('#chat-icon-btn').addEventListener('click', () => {
   $('#chat-overlay').hidden = false;
   $('#chat-list-view').hidden = false;
@@ -992,7 +953,6 @@ async function openChatWindow(uid, name, avatar) {
     const msgs = snap.docs.map(d => d.data());
     msgs.sort((a, b) => (a.ts?.seconds || 0) - (b.ts?.seconds || 0));
     
-    // 1. Отрисовка сообщений
     const container = $('#chat-messages');
     if(msgs.length === 0) {
       container.innerHTML = '<p class="empty" style="margin-top: 20px;">Напишите первое сообщение!</p>';
@@ -1009,19 +969,16 @@ async function openChatWindow(uid, name, avatar) {
       container.scrollTop = container.scrollHeight;
     }
 
-    // 2. АВТОМАТИЧЕСКАЯ ОТМЕТКА (Прямо в слушателе)
+    // --- АВТОМАТИЧЕСКАЯ ОТМЕТКА ПРОЧТЕНИЯ ---
     const batch = writeBatch(db);
     let hasUnread = false;
     snap.docs.forEach(d => {
       const data = d.data();
-      // Если сообщение адресовано нам и оно не прочитано — ставим read: true
       if (data.to === currentUid && data.read === false) {
         batch.update(d.ref, { read: true });
         hasUnread = true;
       }
     });
-    
-    // Если нашли непрочитанные, отправляем обновление в базу
     if (hasUnread) {
       batch.commit().catch(e => console.error('Ошибка отметки прочтения:', e));
     }
@@ -1044,7 +1001,6 @@ $('#chat-form').addEventListener('submit', async e => {
   } catch(e) { showToast('Ошибка отправки', 'error'); }
 });
 
-// --- ИНВЕНТАРЬ ---
 function renderInventory() {
   const grid = $('#inventory-grid');
   if (!currentInventory.length) {
@@ -1086,7 +1042,6 @@ function renderHistory(){
   list.appendChild(frag);
 }
 
-// --- ПЕРЕВОД (По логину ИЛИ Карте) ---
 $('#transfer-form').addEventListener('submit', async e=>{
   e.preventDefault();
   const f = e.target, btn = f.querySelector('button');
@@ -1102,7 +1057,6 @@ $('#transfer-form').addEventListener('submit', async e=>{
     let toName = null;
 
     if (transferByCard) {
-      // Ищем по номеру карты
       const cleanCard = recipientInput.replace(/\s/g, '');
       if(cleanCard.length !== 16) throw new Error('Номер карты должен быть 16 цифр');
       
@@ -1113,7 +1067,6 @@ $('#transfer-form').addEventListener('submit', async e=>{
       const userSnap = await getDoc(doc(db, 'users', toUid));
       toName = userSnap.data().username;
     } else {
-      // Ищем по логину
       const nameLower = recipientInput.toLowerCase();
       if(nameLower === currentName.toLowerCase()) throw new Error('Нельзя перевести себе');
       const nameSnap = await getDoc(doc(db,'usernames', nameLower));
@@ -1142,7 +1095,6 @@ $('#transfer-form').addEventListener('submit', async e=>{
   } catch(err){ showToast(err.message, 'error'); } finally { btn.disabled = false; }
 });
 
-// --- ГЕНЕРАЦИЯ КАРТЫ ---
 $('#gen-card-btn').addEventListener('click', async ()=>{
   const btn = $('#gen-card-btn'); btn.disabled = true; btn.textContent = 'Выпускаем...';
   try {
@@ -1153,7 +1105,6 @@ $('#gen-card-btn').addEventListener('click', async ()=>{
     const month = String(Math.floor(Math.random() * 12) + 1).padStart(2, '0');
     
     await updateDoc(doc(db, 'users', currentUid), { card: { number: cleanNum, expiry: `${month}/${year}`, cvv: genCvv } });
-    // Сохраняем в коллекцию cards для быстрого поиска при переводе
     await setDoc(doc(db, 'cards', cleanNum), { uid: currentUid });
 
     showToast('Карта выпущена! 💳', 'success');
@@ -1162,7 +1113,6 @@ $('#gen-card-btn').addEventListener('click', async ()=>{
 
 $('#bank-card').addEventListener('click', () => { document.querySelectorAll('.bank-card .blurred').forEach(el => el.classList.toggle('blurred')); });
 
-// --- ИГРА РУЛЕТКА ---
 $('#game-form').addEventListener('submit', async e => {
   e.preventDefault();
   const f = e.target, btn = f.querySelector('button');
@@ -1183,7 +1133,6 @@ $('#game-form').addEventListener('submit', async e => {
   } catch (err) { showToast(err.message, 'error'); } finally { btn.disabled = false; btn.textContent = 'Крутить!'; }
 });
 
-// --- КЕЙСЫ ---
 window.openCase = async function(caseType) {
   const price = caseType === 'basic' ? 500 : 2000;
   if (currentBalance < price) return showToast('Недостаточно пятоков!', 'error');
@@ -1299,7 +1248,6 @@ $('#gift-form').addEventListener('submit', async (e) => {
     closeGiftModal();
   } catch(err) { showToast(err.message || 'Ошибка при дарении', 'error'); } finally { btn.disabled = false; btn.textContent = 'Подарить'; }
 });
-
 </script>
 </body>
 </html>
