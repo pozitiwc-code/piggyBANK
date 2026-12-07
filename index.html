@@ -8,15 +8,13 @@
   :root {
     --pink: #ff6b9d; --pink-2: #ff9a76; --gold: #ffd166;
     --text: #f5eef8; --muted: #a99fb8;
-    --green: #4ade80; --red: #f87171;
+    --green: #4ade80; --red: #f87171; --blue: #60a5fa; --purple: #a855f7;
     --border: rgba(255,255,255,.1); --card: rgba(255,255,255,.05);
     --nav-bg: rgba(26, 18, 38, 0.95);
     --bg-main: radial-gradient(circle at 20% 0%,#3a1d4d 0%,#1a1226 45%,#0f0a17 100%);
     --input-bg: rgba(0,0,0,.3);
     --card-shadow: 0 10px 30px -10px rgba(0,0,0,0.5);
   }
-
-  /* Светлая тема */
   body.light-theme {
     --text: #2d3748; --muted: #718096;
     --border: rgba(0,0,0,.1); --card: rgba(255,255,255,.8);
@@ -25,67 +23,60 @@
     --input-bg: rgba(255,255,255,.9);
     --card-shadow: 0 10px 30px -10px rgba(0,0,0,0.1);
   }
-
   *{box-sizing:border-box;margin:0;padding:0}
-  body{
-    font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
     background:var(--bg-main); background-attachment:fixed;
-    min-height:100vh; color:var(--text);
-    display:flex;justify-content:center;-webkit-font-smoothing:antialiased;
-    transition: background 0.3s, color 0.3s;
-  }
+    min-height:100vh; color:var(--text); display:flex; justify-content:center;
+    -webkit-font-smoothing:antialiased; transition: background 0.3s, color 0.3s;}
   
   .app{width:100%;max-width:480px;display:flex;flex-direction:column;min-height:100vh;position:relative;padding-bottom:70px}
-  
   .screen{display:flex;flex-direction:column;gap:16px;padding:24px 16px;animation:fade .25s ease;flex:1}
   @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
   
   .logo{font-size:64px;text-align:center;line-height:1;filter:drop-shadow(0 8px 24px rgba(255,107,157,.4))}
-  h1{text-align:center;font-size:32px;font-weight:800;
-    background:linear-gradient(135deg,var(--pink),var(--gold));
-    -webkit-background-clip:text;background-clip:text;color:transparent}
+  h1{text-align:center;font-size:32px;font-weight:800;background:linear-gradient(135deg,var(--pink),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
   .rate-badge{text-align:center;color:var(--muted);font-size:14px}
-  .rate-badge b{color:var(--gold)}
   .card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:20px;backdrop-filter:blur(12px); box-shadow: var(--card-shadow)}
   
   .tabs{display:flex;gap:4px;margin-bottom:16px;background:var(--input-bg);padding:4px;border-radius:12px}
-  .tab{flex:1;padding:10px;border:0;background:transparent;color:var(--muted);
-    border-radius:9px;cursor:pointer;font-size:14px;font-weight:600;transition:.2s;font-family:inherit}
+  .tab{flex:1;padding:10px;border:0;background:transparent;color:var(--muted);border-radius:9px;cursor:pointer;font-size:14px;font-weight:600;transition:.2s;font-family:inherit}
   .tab.active{background:linear-gradient(135deg,var(--pink),var(--pink-2));color:#fff}
   
   form{display:flex;flex-direction:column;gap:10px}
-  input{padding:13px 14px;border-radius:12px;border:1px solid var(--border);
-    background:var(--input-bg);color:var(--text);font-size:15px;outline:none;transition:.2s;font-family:inherit}
-  input::placeholder{color:var(--muted)}
+  input{padding:13px 14px;border-radius:12px;border:1px solid var(--border);background:var(--input-bg);color:var(--text);font-size:15px;outline:none;transition:.2s;font-family:inherit}
   input:focus{border-color:var(--pink);box-shadow:0 0 0 3px rgba(255,107,157,.15)}
-  input[type=number]::-webkit-outer-spin-button,
-  input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
   
-  .btn{padding:13px;border-radius:12px;border:0;font-size:15px;font-weight:600;cursor:pointer;transition:.15s;font-family:inherit}
+  .btn{padding:13px;border-radius:12px;border:0;font-size:15px;font-weight:600;cursor:pointer;transition:.15s;font-family:inherit;display:flex;justify-content:center;align-items:center;gap:8px}
   .btn:active{transform:scale(.98)}
-  .btn.primary{background:linear-gradient(135deg,var(--pink),var(--pink-2));color:#fff;
-    box-shadow:0 8px 24px -8px rgba(255,107,157,.7)}
-  .btn.primary:disabled{opacity:.55;cursor:not-allowed;box-shadow:none}
+  .btn.primary{background:linear-gradient(135deg,var(--pink),var(--pink-2));color:#fff;box-shadow:0 8px 24px -8px rgba(255,107,157,.7)}
+  .btn.primary:disabled{opacity:.55;cursor:not-allowed}
   
   .topbar{display:flex;justify-content:space-between;align-items:center;padding:16px 16px 0}
   .who{display:flex;align-items:center;gap:10px;font-weight:700}
-  .who .avatar{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;
-    background:linear-gradient(135deg,var(--pink),var(--pink-2));font-size:20px;text-transform:uppercase}
+  .who .avatar{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--pink),var(--pink-2));font-size:20px;text-transform:uppercase}
   
-  .balance-card{background:linear-gradient(135deg,rgba(255,107,157,.22),rgba(255,209,102,.12));
-    border:1px solid rgba(255,107,157,.3)}
+  .balance-card{background:linear-gradient(135deg,rgba(255,107,157,.22),rgba(255,209,102,.12));border:1px solid rgba(255,107,157,.3)}
   .balance-label{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px}
-  .balance-value{font-size:46px;font-weight:800;line-height:1.15;letter-spacing:-1px;
-    background:linear-gradient(135deg,var(--text),var(--gold));
-    -webkit-background-clip:text;background-clip:text;color:transparent}
+  .balance-value{font-size:46px;font-weight:800;line-height:1.15;letter-spacing:-1px;background:linear-gradient(135deg,var(--text),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
   .balance-usd{color:var(--muted);font-size:14px}
   
-  .section-title{font-size:12px;text-transform:uppercase;letter-spacing:1.5px;
-    color:var(--muted);margin-bottom:14px;font-weight:600}
-    
+  .section-title{font-size:12px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);margin-bottom:14px;font-weight:600}
+  [hidden]{display:none !important}
+
+  /* --- КАРТА --- */
+  .bank-card-container { perspective: 1000px; margin-bottom: 10px; }
+  .bank-card {background: linear-gradient(135deg, #2a1b38, #4a2040);border-radius: 16px; padding: 20px; color: #fff; position: relative; overflow: hidden;border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 10px 30px -10px rgba(0,0,0,0.5);cursor: pointer; transition: transform 0.1s;}
+  .bc-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; font-weight: 700; font-size: 16px; letter-spacing: 1px; }
+  .bc-chip { width: 40px; height: 30px; background: linear-gradient(135deg, #e6c27a, #ffd166); border-radius: 6px; position: relative; overflow: hidden; }
+  .bc-number { font-size: 22px; letter-spacing: 2px; font-family: monospace; margin-bottom: 20px; display: flex; justify-content: space-between; transition: filter 0.3s; }
+  .bc-bottom { display: flex; justify-content: space-between; align-items: flex-end; }
+  .bc-label { font-size: 9px; color: #a99fb8; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 3px; }
+  .bc-value { font-size: 14px; text-transform: uppercase; font-weight: 600; letter-spacing: 1px; transition: filter 0.3s; }
+  .bc-number.blurred, .bc-value.blurred { filter: blur(5px); }
+  .bank-card:hover .bc-number.blurred, .bank-card:hover .bc-value.blurred { filter: blur(0); }
+
+  /* --- ИСТОРИЯ --- */
   .history{list-style:none;display:flex;flex-direction:column;gap:8px;max-height:400px;overflow-y:auto}
-  .history::-webkit-scrollbar{width:6px}
-  .history::-webkit-scrollbar-thumb{background:rgba(255,255,255,.15);border-radius:3px}
   .tx{display:flex;align-items:center;gap:12px;padding:11px 12px;background:var(--input-bg);border-radius:12px}
   .tx-icon{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;flex-shrink:0;font-size:16px}
   .tx.in .tx-icon{background:rgba(74,222,128,.18);color:var(--green)}
@@ -96,31 +87,6 @@
   .tx-amount{font-weight:700;white-space:nowrap;font-size:15px}
   .tx.in .tx-amount{color:var(--green)} .tx.out .tx-amount{color:var(--red)}
   .empty{text-align:center;color:var(--muted);font-size:14px;padding:20px 0}
-  [hidden]{display:none !important}
-
-  /* --- КАРТА --- */
-  .bank-card-container { perspective: 1000px; margin-bottom: 10px; }
-  .bank-card {
-    background: linear-gradient(135deg, #2a1b38, #4a2040);
-    border-radius: 16px; padding: 20px; color: #fff; position: relative; overflow: hidden;
-    border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 10px 30px -10px rgba(0,0,0,0.5);
-    cursor: pointer; transition: transform 0.1s;
-  }
-  .bank-card:active { transform: scale(0.98); }
-  .bank-card::before {
-    content: ""; position: absolute; top: -50px; right: -50px; width: 150px; height: 150px;
-    background: radial-gradient(circle, rgba(255,107,157,0.3) 0%, transparent 70%); border-radius: 50%;
-  }
-  .bc-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; font-weight: 700; font-size: 16px; letter-spacing: 1px; }
-  .bc-chip { width: 40px; height: 30px; background: linear-gradient(135deg, #e6c27a, #ffd166); border-radius: 6px; position: relative; overflow: hidden; }
-  .bc-chip::after { content: ""; position: absolute; top: 50%; left: 0; right: 0; height: 1px; background: rgba(0,0,0,0.2); }
-  .bc-chip::before { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 1px; background: rgba(0,0,0,0.2); }
-  .bc-number { font-size: 22px; letter-spacing: 2px; font-family: monospace; margin-bottom: 20px; display: flex; justify-content: space-between; transition: filter 0.3s; }
-  .bc-bottom { display: flex; justify-content: space-between; align-items: flex-end; }
-  .bc-label { font-size: 9px; color: #a99fb8; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 3px; }
-  .bc-value { font-size: 14px; text-transform: uppercase; font-weight: 600; letter-spacing: 1px; transition: filter 0.3s; }
-  .bc-number.blurred, .bc-value.blurred { filter: blur(5px); }
-  .bank-card:hover .bc-number.blurred, .bank-card:hover .bc-value.blurred { filter: blur(0); }
 
   /* --- ЛИДЕРБОРД --- */
   .leader-item { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); }
@@ -133,23 +99,15 @@
 
   /* --- ИГРА --- */
   .game-box { background: linear-gradient(135deg, rgba(255,209,102,0.1), rgba(255,107,157,0.1)); border: 1px dashed var(--gold); text-align: center; padding: 20px; }
-  .game-title { font-size: 24px; margin-bottom: 8px; }
-  .game-desc { font-size: 13px; color: var(--muted); margin-bottom: 15px; }
-
+  
   /* --- ПРОФИЛЬ --- */
-  .profile-info { display: flex; flex-direction: column; gap: 12px; margin-top: 10px; }
   .profile-row { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--border); }
   .profile-label { color: var(--muted); font-size: 14px; }
   .profile-value { font-weight: 600; }
   .btn-logout { background: rgba(248, 113, 113, 0.1); color: var(--red); border: 1px solid rgba(248, 113, 113, 0.3); margin-top: 20px; }
-  .btn-logout:hover { background: rgba(248, 113, 113, 0.2); }
-
-  /* Аватарки */
   .avatar-picker { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
   .avatar-opt { font-size: 24px; background: var(--input-bg); border: 1px solid var(--border); border-radius: 12px; width: 45px; height: 45px; cursor: pointer; transition: .2s; }
   .avatar-opt:hover, .avatar-opt.selected { border-color: var(--pink); transform: scale(1.1); }
-
-  /* Переключатель темы */
   .theme-toggle { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border); cursor: pointer; }
   .switch { position: relative; display: inline-block; width: 44px; height: 24px; }
   .switch input { opacity: 0; width: 0; height: 0; }
@@ -158,62 +116,70 @@
   input:checked + .slider { background-color: var(--pink); }
   input:checked + .slider:before { transform: translateX(20px); background-color: #fff; }
 
-  /* --- НИЖНЯЯ НАВИГАЦИЯ --- */
-  .bottom-nav {
-    position: fixed; bottom: 0; left: 0; right: 0;
-    background: var(--nav-bg); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
-    border-top: 1px solid var(--border); display: flex; justify-content: center;
-    padding: 10px 0 calc(10px + env(safe-area-inset-bottom)); z-index: 100;
-  }
+  /* --- КЕЙСЫ И ИНВЕНТАРЬ --- */
+  .case-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .case-card { background: var(--input-bg); border: 1px solid var(--border); border-radius: 12px; padding: 15px; text-align: center; cursor: pointer; transition: .2s; }
+  .case-card:hover { border-color: var(--gold); transform: translateY(-2px); }
+  .case-icon { font-size: 40px; margin-bottom: 10px; }
+  .case-name { font-weight: 700; font-size: 14px; margin-bottom: 4px; }
+  .case-price { color: var(--gold); font-size: 13px; font-weight: 600; }
+
+  .inventory-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 10px; }
+  .inv-item { background: var(--input-bg); border: 1px solid var(--border); border-radius: 12px; padding: 12px; text-align: center; display: flex; flex-direction: column; align-items: center; position: relative; }
+  .inv-icon { font-size: 32px; margin-bottom: 5px; }
+  .inv-name { font-size: 12px; font-weight: 600; margin-bottom: 5px; line-height: 1.2; }
+  .inv-rarity { font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px; padding: 2px 6px; border-radius: 4px; margin-bottom: 8px; }
+  .rarity-common { background: rgba(255,255,255,0.1); color: var(--muted); }
+  .rarity-rare { background: rgba(96,165,250,0.2); color: var(--blue); }
+  .rarity-epic { background: rgba(168,85,247,0.2); color: var(--purple); }
+  .rarity-legendary { background: rgba(255,209,102,0.2); color: var(--gold); }
+  .inv-actions { display: flex; gap: 4px; width: 100%; }
+  .inv-btn { flex: 1; padding: 6px 0; border-radius: 6px; border: 0; font-size: 11px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .btn-sell { background: rgba(74,222,128,0.2); color: var(--green); }
+  .btn-gift { background: rgba(96,165,250,0.2); color: var(--blue); }
+
+  /* Анимация открытия кейса */
+  .case-modal { position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 1000; display: flex; flex-direction: column; align-items: center; justify-content: center; backdrop-filter: blur(5px); }
+  .case-opening { font-size: 80px; animation: pop 0.5s ease infinite alternate; }
+  @keyframes pop { from { transform: scale(0.9); } to { transform: scale(1.1); } }
+  .case-result { text-align: center; color: white; margin-top: 20px; animation: fade .5s ease; }
+
+  /* НАВИГАЦИЯ */
+  .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--nav-bg); backdrop-filter: blur(20px); border-top: 1px solid var(--border); display: flex; justify-content: center; padding: 10px 0 calc(10px + env(safe-area-inset-bottom)); z-index: 100; }
   .nav-container { display: flex; width: 100%; max-width: 480px; justify-content: space-around; }
-  .nav-item {
-    background: transparent; border: 0; color: var(--muted); cursor: pointer;
-    display: flex; flex-direction: column; align-items: center; gap: 4px;
-    font-family: inherit; font-size: 11px; font-weight: 600; transition: .2s;
-    padding: 8px 16px; border-radius: 12px;
-  }
+  .nav-item { background: transparent; border: 0; color: var(--muted); cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; font-family: inherit; font-size: 11px; font-weight: 600; transition: .2s; padding: 8px 10px; border-radius: 12px; }
   .nav-item.active { color: var(--pink); }
   .nav-icon { font-size: 20px; line-height: 1; }
 
-  /* --- TOASTS (Уведомления) --- */
+  /* TOASTS */
   #toast-container { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); z-index: 9999; display: flex; flex-direction: column; gap: 10px; width: 90%; max-width: 400px; pointer-events: none; }
-  .toast {
-    padding: 14px 20px; border-radius: 12px; font-weight: 600; font-size: 14px; text-align: center;
-    color: #fff; box-shadow: 0 10px 25px rgba(0,0,0,0.3); animation: slideDown 0.3s ease, fadeOut 0.3s ease 2.7s forwards;
-    pointer-events: auto;
-  }
+  .toast { padding: 14px 20px; border-radius: 12px; font-weight: 600; font-size: 14px; text-align: center; color: #fff; box-shadow: 0 10px 25px rgba(0,0,0,0.3); animation: slideDown 0.3s ease, fadeOut 0.3s ease 2.7s forwards; pointer-events: auto; }
   .toast.success { background: linear-gradient(135deg, #4ade80, #22c55e); }
   .toast.error { background: linear-gradient(135deg, #f87171, #ef4444); }
   .toast.info { background: linear-gradient(135deg, #60a5fa, #3b82f6); }
-  
   @keyframes slideDown { from { transform: translateY(-20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
   @keyframes fadeOut { from { opacity: 1; } to { opacity: 0; } }
 </style>
 </head>
 <body>
-
 <div id="toast-container"></div>
 
 <div class="app">
-
-  <!-- ЭКРАН АВТОРИЗАЦИИ -->
+  <!-- АВТОРИЗАЦИЯ -->
   <section id="auth-screen" class="screen">
     <div class="logo">🐷</div>
     <h1>Piggy Bank</h1>
     <p class="rate-badge">1 пятак = <b>$1 000</b> · новичкам — 1000 пятоков</p>
-
     <div class="card">
       <div class="tabs">
         <button class="tab active" data-tab="login" type="button">Вход</button>
         <button class="tab" data-tab="register" type="button">Регистрация</button>
       </div>
-
       <form id="login-form" autocomplete="on">
         <input name="email" type="email" placeholder="Email" required>
         <input name="password" type="password" placeholder="Пароль" required>
         <button class="btn primary" type="submit">Войти</button>
       </form>
-
       <form id="register-form" hidden autocomplete="on">
         <input name="username" placeholder="Логин (3–20 символов)" required minlength="3" maxlength="20">
         <input name="email" type="email" placeholder="Email" required>
@@ -226,12 +192,8 @@
 
   <!-- ЛИЧНЫЙ КАБИНЕТ -->
   <section id="dash-screen" class="screen" hidden>
-    
     <div class="topbar">
-      <div class="who">
-        <div class="avatar" id="avatar">?</div>
-        <span id="me">—</span>
-      </div>
+      <div class="who"><div class="avatar" id="avatar">?</div><span id="me">—</span></div>
     </div>
 
     <!-- ГЛАВНЫЙ -->
@@ -241,13 +203,9 @@
         <div class="balance-value"><span id="balance">0</span> <span style="font-size:24px">пят.</span></div>
         <div class="balance-usd" id="balance-usd">≈ 0 $</div>
       </div>
-
       <div class="card">
         <div class="section-title">Моя карта</div>
-        <div id="no-card-block">
-          <p style="color:var(--muted); font-size:14px; margin-bottom:15px;">У вас еще нет карты Piggy Bank.</p>
-          <button class="btn primary" id="gen-card-btn" type="button">Выпустить карту</button>
-        </div>
+        <div id="no-card-block"><p style="color:var(--muted); font-size:14px; margin-bottom:15px;">У вас еще нет карты.</p><button class="btn primary" id="gen-card-btn" type="button">Выпустить карту</button></div>
         <div id="has-card-block" hidden>
           <div class="bank-card-container">
             <div class="bank-card" id="bank-card" title="Нажмите, чтобы показать реквизиты">
@@ -263,13 +221,9 @@
           <p style="font-size:12px; color:var(--muted); text-align:center; margin-top:8px;">Нажмите на карту, чтобы показать реквизиты</p>
         </div>
       </div>
-
-      <!-- ЛИДЕРБОРД -->
       <div class="card">
         <div class="section-title">🏆 Топ богачей</div>
-        <div id="leaderboard-list">
-          <p class="empty">Загрузка...</p>
-        </div>
+        <div id="leaderboard-list"><p class="empty">Загрузка...</p></div>
       </div>
     </div>
 
@@ -283,20 +237,43 @@
           <button class="btn primary" type="submit">Перевести</button>
         </form>
       </div>
-
-      <!-- МИНИ-ИГРА -->
       <div class="card game-box">
-        <div class="game-title">🎰 Копилка-Рулетка</div>
-        <div class="game-desc">Поставь пятоки и удвой их с шансом 50%!</div>
+        <div class="section-title">🎰 Копилка-Рулетка</div>
+        <div style="font-size:13px; color:var(--muted); margin-bottom:15px;">Удвой пятоки с шансом 50%!</div>
         <form id="game-form" style="display:flex; gap:10px;">
           <input name="bet" type="number" placeholder="Ставка" required min="1" step="1" style="flex:1;">
           <button class="btn primary" type="submit" style="flex:1; background:linear-gradient(135deg,var(--gold),var(--pink-2));">Крутить!</button>
         </form>
       </div>
-
       <div class="card">
         <div class="section-title">История операций</div>
         <ul class="history" id="history"><li class="empty">Загрузка…</li></ul>
+      </div>
+    </div>
+
+    <!-- КЕЙСЫ И ИНВЕНТАРЬ (НОВАЯ ВКЛАДКА) -->
+    <div id="view-cases" class="view" hidden>
+      <div class="card">
+        <div class="section-title">📦 Магазин кейсов</div>
+        <div class="case-grid">
+          <div class="case-card" onclick="openCase('basic')">
+            <div class="case-icon">🎁</div>
+            <div class="case-name">Базовый кейс</div>
+            <div class="case-price">500 пят.</div>
+          </div>
+          <div class="case-card" onclick="openCase('rare')">
+            <div class="case-icon">💎</div>
+            <div class="case-name">Редкий кейс</div>
+            <div class="case-price">2000 пят.</div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="card">
+        <div class="section-title">🎒 Мой инвентарь</div>
+        <div class="inventory-grid" id="inventory-grid">
+          <p class="empty" style="grid-column: 1 / -1;">Инвентарь пуст</p>
+        </div>
       </div>
     </div>
 
@@ -304,54 +281,41 @@
     <div id="view-profile" class="view" hidden>
       <div class="card">
         <div class="section-title">Мой профиль</div>
-        
-        <div class="profile-row">
-          <span class="profile-label">Логин</span>
-          <span class="profile-value" id="prof-username">—</span>
-        </div>
-        <div class="profile-row">
-          <span class="profile-label">Email</span>
-          <span class="profile-value" id="prof-email">—</span>
-        </div>
-
-        <!-- Выбор аватарки -->
+        <div class="profile-row"><span class="profile-label">Логин</span><span class="profile-value" id="prof-username">—</span></div>
+        <div class="profile-row"><span class="profile-label">Email</span><span class="profile-value" id="prof-email">—</span></div>
         <div style="margin-top: 20px;">
           <div class="profile-label" style="margin-bottom: 8px;">Твой аватар</div>
-          <div class="avatar-picker" id="avatar-picker">
-            <!-- JS заполнит -->
-          </div>
+          <div class="avatar-picker" id="avatar-picker"></div>
         </div>
-
-        <!-- Переключатель темы -->
         <label class="theme-toggle" style="margin-top: 20px;">
           <span class="profile-label">Светлая тема</span>
-          <div class="switch">
-            <input type="checkbox" id="theme-checkbox">
-            <span class="slider"></span>
-          </div>
+          <div class="switch"><input type="checkbox" id="theme-checkbox"><span class="slider"></span></div>
         </label>
-
         <button class="btn btn-logout" id="logout-btn" type="button">Выйти из аккаунта</button>
       </div>
     </div>
-
   </section>
 
-  <!-- НИЖНЯЯ НАВИГАЦИЯ -->
+  <!-- НАВИГАЦИЯ -->
   <nav class="bottom-nav" id="bottom-nav" hidden>
     <div class="nav-container">
-      <button class="nav-item active" data-view="main">
-        <span class="nav-icon">🏠</span><span>Главный</span>
-      </button>
-      <button class="nav-item" data-view="pay">
-        <span class="nav-icon">💸</span><span>Платежи</span>
-      </button>
-      <button class="nav-item" data-view="profile">
-        <span class="nav-icon">👤</span><span>Профиль</span>
-      </button>
+      <button class="nav-item active" data-view="main"><span class="nav-icon">🏠</span><span>Главный</span></button>
+      <button class="nav-item" data-view="pay"><span class="nav-icon">💸</span><span>Платежи</span></button>
+      <button class="nav-item" data-view="cases"><span class="nav-icon">🎁</span><span>Кейсы</span></button>
+      <button class="nav-item" data-view="profile"><span class="nav-icon">👤</span><span>Профиль</span></button>
     </div>
   </nav>
+</div>
 
+<!-- МОДАЛКА ДЛЯ ОТКРЫТИЯ КЕЙСА -->
+<div id="case-modal" class="case-modal" hidden>
+  <div class="case-opening" id="case-opening-icon">🎁</div>
+  <div class="case-result" id="case-result" hidden>
+    <div style="font-size: 48px; margin-bottom: 10px;" id="res-icon">💻</div>
+    <div style="font-size: 20px; font-weight: 800; margin-bottom: 5px;" id="res-name">Ноутбук</div>
+    <div style="font-size: 14px; opacity: 0.8;" id="res-rarity">Редкий</div>
+    <button class="btn primary" style="margin-top: 20px;" onclick="closeCaseModal()">Забрать</button>
+  </div>
 </div>
 
 <script type="module">
@@ -361,7 +325,7 @@ import {
   signOut, onAuthStateChanged, deleteUser, updateProfile
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import {
-  getFirestore, doc, getDoc, setDoc, updateDoc, runTransaction, increment,
+  getFirestore, doc, getDoc, setDoc, updateDoc, runTransaction, arrayUnion, arrayRemove,
   collection, query, where, limit, orderBy, onSnapshot, addDoc, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
@@ -375,7 +339,6 @@ const firebaseConfig = {
   appId: "1:1002210917631:web:ced5ad7b8428f1c5d060ca",
   measurementId: "G-MZGPZQF5TP"
 };
-/* ============================== */
 
 const app  = initializeApp(firebaseConfig);
 const auth = getAuth(app);
@@ -389,7 +352,23 @@ const fmt    = n => Number(n || 0).toLocaleString('ru-RU');
 const fmtUsd = n => (Number(n || 0) * RATE).toLocaleString('ru-RU') + ' $';
 const esc    = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-// --- TOASTS ---
+// --- БАЗА ПРЕДМЕТОВ ---
+const ITEMS_POOL = {
+  basic: [
+    { id: 'apple', name: 'Яблоко', icon: '🍎', rarity: 'common', value: 100, chance: 50 },
+    { id: 'coffee', name: 'Кофе', icon: '☕', rarity: 'common', value: 150, chance: 30 },
+    { id: 'book', name: 'Книга', icon: '📚', rarity: 'rare', value: 400, chance: 15 },
+    { id: 'headphones', name: 'Наушники', icon: '🎧', rarity: 'epic', value: 1000, chance: 5 }
+  ],
+  rare: [
+    { id: 'shoe', name: 'Кроссовки', icon: '👟', rarity: 'rare', value: 600, chance: 40 },
+    { id: 'phone', name: 'Телефон', icon: '📱', rarity: 'epic', value: 1500, chance: 30 },
+    { id: 'laptop', name: 'Ноутбук', icon: '💻', rarity: 'epic', value: 2500, chance: 20 },
+    { id: 'crown', name: 'Корона', icon: '👑', rarity: 'legendary', value: 10000, chance: 10 }
+  ]
+};
+const RARITY_NAMES = { common: 'Обычный', rare: 'Редкий', epic: 'Эпический', legendary: 'Легендарный' };
+
 function showToast(message, type = 'info') {
   const container = $('#toast-container');
   const toast = document.createElement('div');
@@ -401,36 +380,23 @@ function showToast(message, type = 'info') {
 
 // --- ТЕМА ---
 const themeCheckbox = $('#theme-checkbox');
-if (localStorage.getItem('theme') === 'light') {
-  document.body.classList.add('light-theme');
-  themeCheckbox.checked = true;
-}
+if (localStorage.getItem('theme') === 'light') { document.body.classList.add('light-theme'); themeCheckbox.checked = true; }
 themeCheckbox.addEventListener('change', (e) => {
-  if (e.target.checked) {
-    document.body.classList.add('light-theme');
-    localStorage.setItem('theme', 'light');
-  } else {
-    document.body.classList.remove('light-theme');
-    localStorage.setItem('theme', 'dark');
-  }
+  if (e.target.checked) { document.body.classList.add('light-theme'); localStorage.setItem('theme', 'light'); }
+  else { document.body.classList.remove('light-theme'); localStorage.setItem('theme', 'dark'); }
 });
 
 // --- АВАТАРКИ ---
 const AVATARS = ['🐷', '🦊', '🐻', '🐱', '🐶', '🦁', '🐸', '🦄', '🐼', '🐨'];
 function renderAvatarPicker(currentAvatar) {
-  const picker = $('#avatar-picker');
-  picker.innerHTML = '';
+  const picker = $('#avatar-picker'); picker.innerHTML = '';
   AVATARS.forEach(emoji => {
     const btn = document.createElement('button');
     btn.className = 'avatar-opt' + (emoji === currentAvatar ? ' selected' : '');
-    btn.textContent = emoji;
-    btn.type = 'button';
+    btn.textContent = emoji; btn.type = 'button';
     btn.onclick = async () => {
-      try {
-        await updateDoc(doc(db, 'users', currentUid), { avatar: emoji });
-        renderAvatarPicker(emoji);
-        showToast('Аватар обновлен!', 'success');
-      } catch(e) { showToast('Ошибка обновления аватара', 'error'); }
+      try { await updateDoc(doc(db, 'users', currentUid), { avatar: emoji }); renderAvatarPicker(emoji); showToast('Аватар обновлен!', 'success'); }
+      catch(e) { showToast('Ошибка', 'error'); }
     };
     picker.appendChild(btn);
   });
@@ -438,17 +404,14 @@ function renderAvatarPicker(currentAvatar) {
 
 let currentUid = null;
 let currentName = '';
+let currentBalance = 0;
+let currentInventory = [];
 let unsubUser = null, unsubSent = null, unsubRecv = null, unsubLeader = null;
 let sentTx = [], recvTx = [];
 
-function showAuth(){ 
-  $('#auth-screen').hidden=false; $('#dash-screen').hidden=true; $('#bottom-nav').hidden = true;
-}
-function showDash(){ 
-  $('#auth-screen').hidden=true;  $('#dash-screen').hidden=false; $('#bottom-nav').hidden = false;
-}
+function showAuth(){ $('#auth-screen').hidden=false; $('#dash-screen').hidden=true; $('#bottom-nav').hidden = true; }
+function showDash(){ $('#auth-screen').hidden=true;  $('#dash-screen').hidden=false; $('#bottom-nav').hidden = false; }
 
-// --- НАВИГАЦИЯ ---
 document.querySelectorAll('.nav-item').forEach(btn => {
   btn.addEventListener('click', () => {
     document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
@@ -463,8 +426,7 @@ document.querySelectorAll('.tab').forEach(tab=>{
     document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
     tab.classList.add('active');
     const isLogin = tab.dataset.tab === 'login';
-    $('#login-form').hidden = !isLogin;
-    $('#register-form').hidden = isLogin;
+    $('#login-form').hidden = !isLogin; $('#register-form').hidden = isLogin;
     $('#auth-msg').textContent = '';
   });
 });
@@ -489,33 +451,19 @@ $('#register-form').addEventListener('submit', async e=>{
 
     try {
       await updateProfile(cred.user, { displayName: username });
-      await setDoc(doc(db,'users', uid), {
-        username, usernameLower: nameLower, email,
-        balance: START_BALANCE, created: serverTimestamp(), avatar: '🐷'
-      });
+      await setDoc(doc(db,'users', uid), { username, usernameLower: nameLower, email, balance: START_BALANCE, created: serverTimestamp(), avatar: '🐷', inventory: [] });
       await setDoc(doc(db,'usernames', nameLower), { uid });
-    } catch (err) {
-      try { await deleteUser(cred.user); } catch {}
-      throw err;
-    }
-    showToast('Аккаунт создан! +1000 пятоков', 'success');
-    f.reset();
-  } catch(err){
-    const msg = err.message?.includes('логин') || err.message?.includes('Логин') ? err.message : (err.code === 'auth/email-already-in-use' ? 'Email уже занят' : err.message);
-    $('#auth-msg').textContent = msg;
-  } finally { btn.disabled = false; }
+    } catch (err) { try { await deleteUser(cred.user); } catch {} throw err; }
+    showToast('Аккаунт создан! +1000 пятоков', 'success'); f.reset();
+  } catch(err){ $('#auth-msg').textContent = err.message; } finally { btn.disabled = false; }
 });
 
 $('#login-form').addEventListener('submit', async e=>{
   e.preventDefault();
   const f = e.target, btn = f.querySelector('button');
   btn.disabled = true; $('#auth-msg').textContent = '';
-  try {
-    await signInWithEmailAndPassword(auth, f.email.value.trim(), f.password.value);
-    f.reset();
-  } catch(err){
-    $('#auth-msg').textContent = 'Неверный email или пароль';
-  } finally { btn.disabled = false; }
+  try { await signInWithEmailAndPassword(auth, f.email.value.trim(), f.password.value); f.reset(); }
+  catch(err){ $('#auth-msg').textContent = 'Неверный email или пароль'; } finally { btn.disabled = false; }
 });
 
 $('#logout-btn').addEventListener('click', ()=> signOut(auth));
@@ -527,13 +475,11 @@ onAuthStateChanged(auth, async user=>{
   currentUid = user.uid;
   const snap = await getDoc(doc(db,'users', currentUid));
   if(!snap.exists()){ await signOut(auth); return; }
-  
   const data = snap.data();
   currentName = data.username;
   
   $('#prof-username').textContent = currentName;
   $('#prof-email').textContent = data.email || '—';
-  
   renderAvatarPicker(data.avatar || '🐷');
   showDash();
   attachListeners();
@@ -545,59 +491,68 @@ function cleanupListeners(){
   sentTx = []; recvTx = [];
 }
 
-// --- ЗАГРУЗКА ДАННЫХ ---
 function attachListeners(){
-  // Юзер
   unsubUser = onSnapshot(doc(db,'users', currentUid), snap=>{
     if(!snap.exists()) return;
     const data = snap.data();
-    
+    currentBalance = data.balance;
+    currentInventory = data.inventory || [];
+
     $('#balance').textContent = fmt(data.balance);
     $('#balance-usd').textContent = '≈ ' + fmtUsd(data.balance);
     $('#avatar').textContent = data.avatar || currentName[0].toUpperCase();
     $('#me').textContent = data.username;
 
     if (data.card) {
-      $('#no-card-block').hidden = true;
-      $('#has-card-block').hidden = false;
-      const cardNum = data.card.number.replace(/(\d{4})/g, '$1 ').trim();
-      $('#bc-number').textContent = cardNum;
+      $('#no-card-block').hidden = true; $('#has-card-block').hidden = false;
+      $('#bc-number').textContent = data.card.number.replace(/(\d{4})/g, '$1 ').trim();
       $('#bc-holder').textContent = currentName.toUpperCase();
       $('#bc-expiry').textContent = data.card.expiry;
       $('#bc-cvv').textContent = data.card.cvv;
-    } else {
-      $('#no-card-block').hidden = false;
-      $('#has-card-block').hidden = true;
-    }
+    } else { $('#no-card-block').hidden = false; $('#has-card-block').hidden = true; }
+
+    renderInventory();
   });
 
-  // Транзакции
-  unsubSent = onSnapshot(query(collection(db,'transactions'), where('from','==',currentUid), limit(50)),
-    snap => { sentTx = snap.docs.map(d=>({id:d.id,...d.data()})); renderHistory(); });
-  unsubRecv = onSnapshot(query(collection(db,'transactions'), where('to','==',currentUid), limit(50)),
-    snap => { recvTx = snap.docs.map(d=>({id:d.id,...d.data()})); renderHistory(); });
+  unsubSent = onSnapshot(query(collection(db,'transactions'), where('from','==',currentUid), limit(50)), snap => { sentTx = snap.docs.map(d=>({id:d.id,...d.data()})); renderHistory(); });
+  unsubRecv = onSnapshot(query(collection(db,'transactions'), where('to','==',currentUid), limit(50)), snap => { recvTx = snap.docs.map(d=>({id:d.id,...d.data()})); renderHistory(); });
 
-  // Лидерборд (топ 5)
   const qLeader = query(collection(db, 'users'), orderBy('balance', 'desc'), limit(5));
   unsubLeader = onSnapshot(qLeader, snap => {
-    const list = $('#leaderboard-list');
-    list.innerHTML = '';
+    const list = $('#leaderboard-list'); list.innerHTML = '';
     let rank = 1;
     snap.forEach(docSnap => {
       const u = docSnap.data();
       const isMe = docSnap.id === currentUid;
-      
       const div = document.createElement('div');
       div.className = 'leader-item' + (isMe ? ' leader-me' : '');
-      div.innerHTML = `
-        <div class="leader-rank">${rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : rank}</div>
-        <div class="leader-avatar">${u.avatar || '🐷'}</div>
-        <div class="leader-name">${esc(u.username)} ${isMe ? '(Вы)' : ''}</div>
-        <div class="leader-bal">${fmt(u.balance)}</div>
-      `;
-      list.appendChild(div);
-      rank++;
+      div.innerHTML = `<div class="leader-rank">${rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : rank}</div><div class="leader-avatar">${u.avatar || '🐷'}</div><div class="leader-name">${esc(u.username)} ${isMe ? '(Вы)' : ''}</div><div class="leader-bal">${fmt(u.balance)}</div>`;
+      list.appendChild(div); rank++;
     });
+  });
+}
+
+// --- РЕНДЕР ИНВЕНТАРЯ ---
+function renderInventory() {
+  const grid = $('#inventory-grid');
+  if (!currentInventory.length) {
+    grid.innerHTML = '<p class="empty" style="grid-column: 1 / -1;">Инвентарь пуст</p>';
+    return;
+  }
+  grid.innerHTML = '';
+  currentInventory.forEach((item, index) => {
+    const div = document.createElement('div');
+    div.className = 'inv-item';
+    div.innerHTML = `
+      <div class="inv-icon">${item.icon}</div>
+      <div class="inv-name">${item.name}</div>
+      <div class="inv-rarity rarity-${item.rarity}">${RARITY_NAMES[item.rarity]}</div>
+      <div class="inv-actions">
+        <button class="inv-btn btn-sell" onclick="sellItem(${index})">${item.value} 🪙</button>
+        <button class="inv-btn btn-gift" onclick="giftItem(${index})">🎁</button>
+      </div>
+    `;
+    grid.appendChild(div);
   });
 }
 
@@ -605,23 +560,15 @@ function attachListeners(){
 function renderHistory(){
   const all = [...sentTx.map(t=>({...t, incoming:false})), ...recvTx.map(t=>({...t, incoming:true}))];
   all.sort((a,b)=> (b.ts?.seconds||0) - (a.ts?.seconds||0));
-
   const list = $('#history');
   if(!all.length){ list.innerHTML = '<li class="empty">Пока нет операций</li>'; return; }
-
   list.innerHTML = '';
   const frag = document.createDocumentFragment();
   for(const t of all.slice(0, 30)){
     const li = document.createElement('li');
     li.className = 'tx ' + (t.incoming ? 'in' : 'out');
     const date = t.ts?.toDate ? t.ts.toDate().toLocaleString('ru-RU') : 'Только что';
-    li.innerHTML = `
-      <div class="tx-icon">${t.incoming ? '↓' : '↑'}</div>
-      <div class="tx-body">
-        <div class="tx-title">${t.incoming ? 'От ' + esc(t.fromName||'?') : 'Для ' + esc(t.toName||'?')}</div>
-        <div class="tx-date">${date}</div>
-      </div>
-      <div class="tx-amount">${t.incoming ? '+' : '−'}${fmt(t.amount)}</div>`;
+    li.innerHTML = `<div class="tx-icon">${t.incoming ? '↓' : '↑'}</div><div class="tx-body"><div class="tx-title">${t.incoming ? 'От ' + esc(t.fromName||'?') : 'Для ' + esc(t.toName||'?')}</div><div class="tx-date">${date}</div></div><div class="tx-amount">${t.incoming ? '+' : '−'}${fmt(t.amount)}</div>`;
     frag.appendChild(li);
   }
   list.appendChild(frag);
@@ -633,10 +580,9 @@ $('#transfer-form').addEventListener('submit', async e=>{
   const f = e.target, btn = f.querySelector('button');
   const recipient = f.recipient.value.trim();
   const amount = Number(f.amount.value);
-
   btn.disabled = true;
   try {
-    if(!Number.isInteger(amount) || amount <= 0) throw new Error('Сумма должна быть целым числом > 0');
+    if(!Number.isInteger(amount) || amount <= 0) throw new Error('Сумма должна быть > 0');
     const nameLower = recipient.toLowerCase();
     if(nameLower === currentName.toLowerCase()) throw new Error('Нельзя перевести себе');
 
@@ -647,97 +593,187 @@ $('#transfer-form').addEventListener('submit', async e=>{
     await runTransaction(db, async tx=>{
       const fromRef = doc(db,'users', currentUid);
       const toRef   = doc(db,'users', toUid);
-      const fromSnap = await tx.get(fromRef);
-      const toSnap   = await tx.get(toRef);
+      const fromSnap = await tx.get(fromRef); const toSnap = await tx.get(toRef);
       if(fromSnap.data().balance < amount) throw new Error('Недостаточно пятоков');
-
       tx.update(fromRef, { balance: fromSnap.data().balance - amount });
       tx.update(toRef,   { balance: toSnap.data().balance + amount });
     });
 
-    await addDoc(collection(db,'transactions'), {
-      from: currentUid, fromName: currentName,
-      to: toUid, toName: recipient,
-      amount, ts: serverTimestamp()
-    });
-
-    showToast('Перевод выполнен ✅', 'success');
-    f.reset();
-  } catch(err){
-    showToast(err.message || 'Ошибка перевода', 'error');
-  } finally { btn.disabled = false; }
+    await addDoc(collection(db,'transactions'), { from: currentUid, fromName: currentName, to: toUid, toName: recipient, amount, ts: serverTimestamp() });
+    showToast('Перевод выполнен ✅', 'success'); f.reset();
+  } catch(err){ showToast(err.message, 'error'); } finally { btn.disabled = false; }
 });
 
 // --- ГЕНЕРАЦИЯ КАРТЫ ---
 $('#gen-card-btn').addEventListener('click', async ()=>{
-  const btn = $('#gen-card-btn');
-  btn.disabled = true; btn.textContent = 'Выпускаем...';
+  const btn = $('#gen-card-btn'); btn.disabled = true; btn.textContent = 'Выпускаем...';
   try {
     const genNum = '4444 ' + Math.floor(1000 + Math.random() * 9000) + ' ' + Math.floor(1000 + Math.random() * 9000) + ' ' + Math.floor(1000 + Math.random() * 9000);
     const genCvv = Math.floor(100 + Math.random() * 900).toString();
     const year = (new Date().getFullYear() + Math.floor(Math.random() * 3) + 1).toString().slice(-2);
     const month = String(Math.floor(Math.random() * 12) + 1).padStart(2, '0');
-
-    await updateDoc(doc(db, 'users', currentUid), {
-      card: { number: genNum.replace(/\s/g, ''), expiry: `${month}/${year}`, cvv: genCvv }
-    });
+    await updateDoc(doc(db, 'users', currentUid), { card: { number: genNum.replace(/\s/g, ''), expiry: `${month}/${year}`, cvv: genCvv } });
     showToast('Карта выпущена! 💳', 'success');
-  } catch (err) {
-    showToast('Ошибка выпуска карты', 'error');
-    btn.disabled = false; btn.textContent = 'Выпустить карту';
-  }
+  } catch (err) { showToast('Ошибка', 'error'); btn.disabled = false; btn.textContent = 'Выпустить карту'; }
 });
 
-$('#bank-card').addEventListener('click', () => {
-  document.querySelectorAll('.bank-card .blurred').forEach(el => el.classList.toggle('blurred'));
-});
+$('#bank-card').addEventListener('click', () => { document.querySelectorAll('.bank-card .blurred').forEach(el => el.classList.toggle('blurred')); });
 
-// --- МИНИ-ИГРА ---
+// --- ИГРА РУЛЕТКА ---
 $('#game-form').addEventListener('submit', async e => {
   e.preventDefault();
   const f = e.target, btn = f.querySelector('button');
   const bet = Number(f.bet.value);
-  
   if (!Number.isInteger(bet) || bet <= 0) return showToast('Введите корректную ставку', 'error');
-
   btn.disabled = true; btn.textContent = 'Крутим...';
-
   try {
     let win = false;
     await runTransaction(db, async tx => {
+      const uRef = doc(db, 'users', currentUid); const uSnap = await tx.get(uRef); const bal = uSnap.data().balance;
+      if (bal < bet) throw new Error('Недостаточно пятоков');
+      win = Math.random() < 0.5;
+      tx.update(uRef, { balance: win ? bal + bet : bal - bet });
+    });
+    await addDoc(collection(db, 'transactions'), { from: win ? 'bank' : currentUid, fromName: win ? 'Рулетка (Выигрыш)' : currentName, to: win ? currentUid : 'bank', toName: win ? currentName : 'Рулетка (Проигрыш)', amount: bet, ts: serverTimestamp() });
+    if (win) showToast(`🎉 Победа! +${bet} пятоков!`, 'success'); else showToast(`😢 Увы, -${bet} пятоков.`, 'error');
+    f.reset();
+  } catch (err) { showToast(err.message, 'error'); } finally { btn.disabled = false; btn.textContent = 'Крутить!'; }
+});
+
+// --- КЕЙСЫ ---
+window.openCase = async function(caseType) {
+  const price = caseType === 'basic' ? 500 : 2000;
+  if (currentBalance < price) return showToast('Недостаточно пятоков!', 'error');
+
+  const modal = $('#case-modal'); const iconEl = $('#case-opening-icon'); const resEl = $('#case-result');
+  modal.hidden = false; resEl.hidden = true; iconEl.textContent = caseType === 'basic' ? '🎁' : '💎';
+  
+  // Анимация кручения
+  let ticks = 0;
+  const anim = setInterval(() => {
+    iconEl.textContent = ['🎁', '💎', '🍎', '📚', '🎧', '👑', '💻', '📱'][Math.floor(Math.random() * 8)];
+    ticks++;
+    if (ticks > 15) clearInterval(anim);
+  }, 100);
+
+  setTimeout(async () => {
+    clearInterval(anim);
+    try {
+      // Выбираем предмет
+      const pool = ITEMS_POOL[caseType];
+      const roll = Math.random() * 100;
+      let currentChance = 0;
+      let droppedItem = pool[0];
+      
+      for (const item of pool) {
+        currentChance += item.chance;
+        if (roll <= currentChance) { droppedItem = item; break; }
+      }
+
+      // Списываем деньги и добавляем предмет
+      await runTransaction(db, async (tx) => {
+        const uRef = doc(db, 'users', currentUid);
+        const uSnap = await tx.get(uRef);
+        const bal = uSnap.data().balance;
+        if (bal < price) throw new Error('Недостаточно средств');
+
+        const newItem = { ...droppedItem, uniqueId: Date.now().toString() };
+        tx.update(uRef, { 
+          balance: bal - price,
+          inventory: arrayUnion(newItem)
+        });
+      });
+
+      // Показываем результат
+      iconEl.textContent = droppedItem.icon;
+      $('#res-icon').textContent = droppedItem.icon;
+      $('#res-name').textContent = droppedItem.name;
+      $('#res-rarity').textContent = RARITY_NAMES[droppedItem.rarity];
+      $('#res-rarity').className = 'inv-rarity rarity-' + droppedItem.rarity;
+      resEl.hidden = false;
+      
+    } catch (err) {
+      closeCaseModal();
+      showToast(err.message, 'error');
+    }
+  }, 1600);
+}
+
+window.closeCaseModal = function() {
+  $('#case-modal').hidden = true;
+}
+
+window.sellItem = async function(index) {
+  const item = currentInventory[index];
+  if (!item) return;
+  
+  try {
+    await runTransaction(db, async (tx) => {
       const uRef = doc(db, 'users', currentUid);
       const uSnap = await tx.get(uRef);
       const bal = uSnap.data().balance;
+      
+      tx.update(uRef, { 
+        balance: bal + item.value,
+        inventory: arrayRemove(item)
+      });
+    });
+    showToast(`Вы продали ${item.name} за ${item.value} пятоков!`, 'success');
+  } catch(e) { showToast('Ошибка при продаже', 'error'); }
+}
 
-      if (bal < bet) throw new Error('Недостаточно пятоков для ставки');
+window.giftItem = async function(index) {
+  const item = currentInventory[index];
+  if (!item) return;
+  
+  const recipientName = prompt(`Введите логин, кому подарить "${item.name}":`);
+  if (!recipientName) return;
+  
+  const nameLower = recipientName.trim().toLowerCase();
+  if (nameLower === currentName.toLowerCase()) return showToast('Нельзя подарить себе', 'error');
 
-      // 50% шанс победы
-      win = Math.random() < 0.5;
-      const newBal = win ? bal + bet : bal - bet;
+  try {
+    const nameSnap = await getDoc(doc(db, 'usernames', nameLower));
+    if (!nameSnap.exists()) return showToast('Пользователь не найден', 'error');
+    const toUid = nameSnap.data().uid;
 
-      tx.update(uRef, { balance: newBal });
+    await runTransaction(db, async (tx) => {
+      const fromRef = doc(db, 'users', currentUid);
+      const toRef = doc(db, 'users', toUid);
+      const fromSnap = await tx.get(fromRef);
+      const toSnap = await tx.get(toRef);
+
+      tx.update(fromRef, { inventory: arrayRemove(item) });
+      tx.update(toRef, { inventory: arrayUnion(item) });
     });
 
-    // Запись в историю
     await addDoc(collection(db, 'transactions'), {
-      from: win ? 'bank' : currentUid,
-      fromName: win ? 'Рулетка (Выигрыш)' : currentName,
-      to: win ? currentUid : 'bank',
-      toName: win ? currentName : 'Рулетка (Проигрыш)',
-      amount: bet,
+      from: currentUid, fromName: currentName,
+      to: toUid, toName: recipientName,
+      amount: 0,
+      comment: `Подарок: ${item.name}`,
       ts: serverTimestamp()
     });
 
-    if (win) showToast(`🎉 Победа! Вы выиграли ${bet} пятоков!`, 'success');
-    else showToast(`😢 Увы, вы проиграли ${bet} пятоков.`, 'error');
-    
-    f.reset();
-  } catch (err) {
-    showToast(err.message, 'error');
-  } finally {
-    btn.disabled = false; btn.textContent = 'Крутить!';
-  }
+    showToast(`Вы подарили ${item.name} пользователю ${recipientName}!`, 'success');
+  } catch(e) { showToast('Ошибка при дарении', 'error'); }
+}
+
+// --- ИНИЦИАЛИЗАЦИЯ ---
+onAuthStateChanged(auth, async user=>{
+  cleanupListeners();
+  if(!user){ currentUid=null; currentName=''; showAuth(); return; }
+  currentUid = user.uid;
+  const snap = await getDoc(doc(db,'users', currentUid));
+  if(!snap.exists()){ await signOut(auth); return; }
+  currentName = snap.data().username;
+  $('#prof-username').textContent = currentName;
+  $('#prof-email').textContent = snap.data().email || '—';
+  renderAvatarPicker(snap.data().avatar || '🐷');
+  showDash();
+  attachListeners();
 });
+
 </script>
 </body>
 </html>
