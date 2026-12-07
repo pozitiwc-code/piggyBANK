@@ -4,7 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>🐷 Piggy Bank</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#ff6b9d">
+<!-- Chart.js и QRCode.js -->
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 <style>
   :root {
     --pink: #ff6b9d; --pink-2: #ff9a76; --gold: #ffd166;
@@ -218,6 +222,9 @@
   .user-profile-balance { font-size: 32px; font-weight: 800; color: var(--gold); margin: 10px 0; }
   .user-profile-balance-label { font-size: 12px; color: var(--muted); text-transform: uppercase; }
 
+  /* QR-код */
+  #qrcode-container { background: white; padding: 15px; border-radius: 12px; display: inline-block; margin-top: 15px; }
+
   .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--nav-bg); backdrop-filter: blur(20px); border-top: 1px solid var(--border); display: flex; justify-content: center; padding: 10px 0 calc(10px + env(safe-area-inset-bottom)); z-index: 100; }
   .nav-container { display: flex; width: 100%; max-width: 480px; justify-content: space-around; }
   .nav-item { background: transparent; border: 0; color: var(--muted); cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; font-family: inherit; font-size: 11px; font-weight: 600; transition: .2s; padding: 8px 10px; border-radius: 12px; }
@@ -314,6 +321,7 @@
             </div>
           </div>
           <p style="font-size:12px; color:var(--muted); text-align:center; margin-top:8px;">Нажмите на карту, чтобы показать реквизиты</p>
+          <button class="btn secondary" id="show-qr-btn" style="margin-top: 10px; padding: 10px;">📸 Показать QR-код для перевода</button>
         </div>
       </div>
       <div class="card">
@@ -395,6 +403,7 @@
           <span class="profile-label">Светлая тема</span>
           <div class="switch"><input type="checkbox" id="theme-checkbox"><span class="slider"></span></div>
         </label>
+        <button class="btn primary" id="install-pwa-btn" style="margin-top: 15px; background: linear-gradient(135deg, #60a5fa, #a855f7); display: none;">📲 Установить приложение</button>
         <button class="btn btn-logout" id="logout-btn" type="button">Выйти из аккаунта</button>
       </div>
     </div>
@@ -471,6 +480,20 @@
   </div>
 </div>
 
+<!-- МОДАЛКА QR-КОДА -->
+<div id="qr-modal" class="custom-modal-overlay" hidden onclick="if(event.target===this)this.hidden=true">
+  <div class="custom-modal" style="text-align: center;">
+    <h3>QR-код вашей карты</h3>
+    <p>Отсканируйте этот код, чтобы перевести пятоки на эту карту.</p>
+    <div id="qrcode-container">
+      <div id="qrcode"></div>
+    </div>
+    <div style="margin-top: 20px;">
+      <button class="btn secondary" style="width: 100%;" onclick="document.getElementById('qr-modal').hidden=true">Закрыть</button>
+    </div>
+  </div>
+</div>
+
 <div id="case-modal" class="case-modal" hidden>
   <div class="case-opening" id="case-opening-icon">🎁</div>
   <div class="case-result" id="case-result" hidden>
@@ -522,6 +545,31 @@ const app  = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db   = getFirestore(app);
 
+// --- PWA РЕГИСТРАЦИЯ ---
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(err => console.log('SW error:', err));
+  });
+}
+
+let deferredPrompt;
+const installBtn = document.getElementById('install-pwa-btn');
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  installBtn.style.display = 'flex';
+});
+
+installBtn.addEventListener('click', async () => {
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    const { outcome } = await deferredPrompt.userChoice;
+    if (outcome === 'accepted') installBtn.style.display = 'none';
+    deferredPrompt = null;
+  }
+});
+
+// --- ОСТАЛЬНАЯ ЛОГИКА ---
 const RATE = 1000;
 const START_BALANCE = 1000;
 const $ = s => document.querySelector(s);
@@ -797,7 +845,6 @@ function attachListeners(){
     });
   }
 
-  // Слушатель непрочитанных сообщений (чат)
   unsubUnread = onSnapshot(query(collection(db, 'messages'), where('to', '==', currentUid)), snap => {
     let unreadCount = 0;
     snap.forEach(doc => { if(!doc.data().read) unreadCount++; });
@@ -805,13 +852,11 @@ function attachListeners(){
     else $('#chat-badge').hidden = true;
   });
 
-  // Слушатель уведомлений (БЕЗ orderBy, чтобы не зависало)
   const qNotif = query(collection(db, 'notifications'), where('toUid', '==', currentUid), limit(30));
   unsubNotifs = onSnapshot(qNotif, snap => {
     let unreadCount = 0;
     const list = $('#notif-list-view'); list.innerHTML = '';
     
-    // Сортируем локально по времени
     const notifs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
     notifs.sort((a, b) => (b.ts?.seconds || 0) - (a.ts?.seconds || 0));
 
@@ -845,14 +890,27 @@ function attachListeners(){
   });
 }
 
-// --- УВЕДОМЛЕНИЯ UI ---
-$('#notif-icon-btn').addEventListener('click', () => {
-  $('#notif-overlay').hidden = false;
+// --- QR-КОД ---
+$('#show-qr-btn').addEventListener('click', () => {
+  if (!currentUserData?.card) return;
+  const cardNum = currentUserData.card.number;
+  
+  $('#qrcode').innerHTML = ''; // Очищаем старое
+  new QRCode(document.getElementById("qrcode"), {
+    text: cardNum,
+    width: 200,
+    height: 200,
+    colorDark : "#1a1226",
+    colorLight : "#ffffff",
+    correctLevel : QRCode.CorrectLevel.H
+  });
+  
+  $('#qr-modal').hidden = false;
 });
 
-$('#notif-close-btn').addEventListener('click', () => {
-  $('#notif-overlay').hidden = true;
-});
+// --- УВЕДОМЛЕНИЯ UI ---
+$('#notif-icon-btn').addEventListener('click', () => { $('#notif-overlay').hidden = false; });
+$('#notif-close-btn').addEventListener('click', () => { $('#notif-overlay').hidden = true; });
 
 // --- ПРОФИЛЬ ПОЛЬЗОВАТЕЛЯ UI ---
 window.openUserProfile = async function(uid) {
