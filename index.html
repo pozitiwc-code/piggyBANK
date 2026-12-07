@@ -808,16 +808,20 @@ function attachListeners(){
     else $('#chat-badge').hidden = true;
   });
 
-  // Слушатель уведомлений
-  const qNotif = query(collection(db, 'notifications'), where('toUid', '==', currentUid), orderBy('ts', 'desc'), limit(30));
+   // Слушатель уведомлений
+  const qNotif = query(collection(db, 'notifications'), where('toUid', '==', currentUid), limit(30));
   unsubNotifs = onSnapshot(qNotif, snap => {
     let unreadCount = 0;
     const list = $('#notif-list-view'); list.innerHTML = '';
     
-    if (snap.empty) {
+    // Сортируем уведомления локально (от новых к старым)
+    const notifs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    notifs.sort((a, b) => (b.ts?.seconds || 0) - (a.ts?.seconds || 0));
+
+    if (notifs.length === 0) {
       list.innerHTML = '<p class="empty">Нет уведомлений</p>';
     } else {
-      snap.forEach(docSnap => {
+      notifs.forEach(n => {
         const n = docSnap.data();
         if (!n.read) unreadCount++;
         
