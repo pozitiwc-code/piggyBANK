@@ -147,21 +147,24 @@
   @keyframes pop { from { transform: scale(0.9); } to { transform: scale(1.1); } }
   .case-result { text-align: center; color: white; margin-top: 20px; animation: fade .5s ease; }
 
-  /* --- КАСТОМНАЯ МОДАЛКА (ПОДАРОК) --- */
-  .custom-modal-overlay {
-    position: fixed; inset: 0; background: rgba(0,0,0,0.6); backdrop-filter: blur(4px);
-    z-index: 2000; display: flex; align-items: center; justify-content: center;
-    animation: fade .2s ease;
-  }
-  .custom-modal {
-    background: var(--modal-bg); border: 1px solid var(--border);
-    border-radius: 20px; padding: 24px; width: 90%; max-width: 400px;
-    box-shadow: var(--card-shadow); animation: slideDown .2s ease;
-  }
+  /* --- КАСТОМНЫЕ МОДАЛКИ --- */
+  .custom-modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); backdrop-filter: blur(4px); z-index: 2000; display: flex; align-items: center; justify-content: center; animation: fade .2s ease; }
+  .custom-modal { background: var(--modal-bg); border: 1px solid var(--border); border-radius: 20px; padding: 24px; width: 90%; max-width: 400px; box-shadow: var(--card-shadow); animation: slideDown .2s ease; }
   .custom-modal h3 { font-size: 20px; margin-bottom: 8px; text-align: center; }
   .custom-modal p { font-size: 14px; color: var(--muted); text-align: center; margin-bottom: 20px; }
   .custom-modal .modal-icon { font-size: 48px; text-align: center; display: block; margin-bottom: 10px; }
   .modal-actions { display: flex; gap: 10px; margin-top: 20px; }
+
+  /* --- АДМИН ПАНЕЛЬ --- */
+  .admin-user-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border); gap: 10px; }
+  .admin-user-info { flex: 1; display: flex; flex-direction: column; }
+  .admin-user-name { font-weight: 700; font-size: 14px; }
+  .admin-user-bal { font-size: 12px; color: var(--gold); }
+  .admin-controls { display: flex; align-items: center; gap: 5px; }
+  .admin-input { width: 60px; padding: 6px; font-size: 12px; text-align: center; border-radius: 6px; }
+  .admin-btn { padding: 6px 10px; border-radius: 6px; border: 0; font-weight: 700; cursor: pointer; font-size: 14px; }
+  .admin-btn.plus { background: rgba(74,222,128,0.2); color: var(--green); }
+  .admin-btn.minus { background: rgba(248,113,113,0.2); color: var(--red); }
 
   /* НАВИГАЦИЯ */
   .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--nav-bg); backdrop-filter: blur(20px); border-top: 1px solid var(--border); display: flex; justify-content: center; padding: 10px 0 calc(10px + env(safe-area-inset-bottom)); z-index: 100; }
@@ -184,7 +187,6 @@
 <div id="toast-container"></div>
 
 <div class="app">
-  <!-- АВТОРИЗАЦИЯ -->
   <section id="auth-screen" class="screen">
     <div class="logo">🐷</div>
     <h1>Piggy Bank</h1>
@@ -209,7 +211,6 @@
     </div>
   </section>
 
-  <!-- ЛИЧНЫЙ КАБИНЕТ -->
   <section id="dash-screen" class="screen" hidden>
     <div class="topbar">
       <div class="who"><div class="avatar" id="avatar">?</div><span id="me">—</span></div>
@@ -295,6 +296,14 @@
       </div>
     </div>
 
+    <!-- АДМИН ПАНЕЛЬ -->
+    <div id="view-admin" class="view" hidden>
+      <div class="card">
+        <div class="section-title">🛡️ Админ-панель (Выдача средств)</div>
+        <div id="admin-user-list"><p class="empty">Загрузка пользователей...</p></div>
+      </div>
+    </div>
+
     <!-- ПРОФИЛЬ -->
     <div id="view-profile" class="view" hidden>
       <div class="card">
@@ -320,12 +329,13 @@
       <button class="nav-item active" data-view="main"><span class="nav-icon">🏠</span><span>Главный</span></button>
       <button class="nav-item" data-view="pay"><span class="nav-icon">💸</span><span>Платежи</span></button>
       <button class="nav-item" data-view="cases"><span class="nav-icon">🎁</span><span>Кейсы</span></button>
+      <button class="nav-item" data-view="admin" id="nav-admin" hidden><span class="nav-icon">🛡️</span><span>Админ</span></button>
       <button class="nav-item" data-view="profile"><span class="nav-icon">👤</span><span>Профиль</span></button>
     </div>
   </nav>
 </div>
 
-<!-- МОДАЛКА ОТКРЫТИЯ КЕЙСА -->
+<!-- МОДАЛКИ -->
 <div id="case-modal" class="case-modal" hidden>
   <div class="case-opening" id="case-opening-icon">🎁</div>
   <div class="case-result" id="case-result" hidden>
@@ -336,7 +346,6 @@
   </div>
 </div>
 
-<!-- КАСТОМНАЯ МОДАЛКА ДЛЯ ПОДАРКА -->
 <div id="gift-modal-overlay" class="custom-modal-overlay" hidden>
   <div class="custom-modal">
     <span class="modal-icon" id="gift-modal-icon">☕</span>
@@ -360,7 +369,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import {
   getFirestore, doc, getDoc, setDoc, updateDoc, runTransaction, arrayUnion, arrayRemove,
-  collection, query, where, limit, orderBy, onSnapshot, addDoc, serverTimestamp
+  collection, query, where, limit, orderBy, onSnapshot, addDoc, serverTimestamp, increment
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
 /* ==== ТВОЙ КОНФИГ FIREBASE ==== */
@@ -386,7 +395,6 @@ const fmt    = n => Number(n || 0).toLocaleString('ru-RU');
 const fmtUsd = n => (Number(n || 0) * RATE).toLocaleString('ru-RU') + ' $';
 const esc    = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-// --- БАЗА ПРЕДМЕТОВ ---
 const ITEMS_POOL = {
   basic: [
     { id: 'apple', name: 'Яблоко', icon: '🍎', rarity: 'common', value: 100, chance: 50 },
@@ -404,6 +412,7 @@ const ITEMS_POOL = {
 const RARITY_NAMES = { common: 'Обычный', rare: 'Редкий', epic: 'Эпический', legendary: 'Легендарный' };
 
 let selectedGiftItem = null;
+let isAdmin = false;
 
 function showToast(message, type = 'info') {
   const container = $('#toast-container');
@@ -414,7 +423,6 @@ function showToast(message, type = 'info') {
   setTimeout(() => toast.remove(), 3000);
 }
 
-// --- ТЕМА ---
 const themeCheckbox = $('#theme-checkbox');
 if (localStorage.getItem('theme') === 'light') { document.body.classList.add('light-theme'); themeCheckbox.checked = true; }
 themeCheckbox.addEventListener('change', (e) => {
@@ -422,7 +430,6 @@ themeCheckbox.addEventListener('change', (e) => {
   else { document.body.classList.remove('light-theme'); localStorage.setItem('theme', 'dark'); }
 });
 
-// --- АВАТАРКИ ---
 const AVATARS = ['🐷', '🦊', '🐻', '🐱', '🐶', '🦁', '🐸', '🦄', '🐼', '🐨'];
 function renderAvatarPicker(currentAvatar) {
   const picker = $('#avatar-picker'); picker.innerHTML = '';
@@ -442,7 +449,7 @@ let currentUid = null;
 let currentName = '';
 let currentBalance = 0;
 let currentInventory = [];
-let unsubUser = null, unsubSent = null, unsubRecv = null, unsubLeader = null;
+let unsubUser = null, unsubSent = null, unsubRecv = null, unsubLeader = null, unsubAdmin = null;
 let sentTx = [], recvTx = [];
 
 function showAuth(){ $('#auth-screen').hidden=false; $('#dash-screen').hidden=true; $('#bottom-nav').hidden = true; }
@@ -467,7 +474,6 @@ document.querySelectorAll('.tab').forEach(tab=>{
   });
 });
 
-// --- АВТОРИЗАЦИЯ ---
 $('#register-form').addEventListener('submit', async e=>{
   e.preventDefault();
   const f = e.target, btn = f.querySelector('button');
@@ -487,7 +493,7 @@ $('#register-form').addEventListener('submit', async e=>{
 
     try {
       await updateProfile(cred.user, { displayName: username });
-      await setDoc(doc(db,'users', uid), { username, usernameLower: nameLower, email, balance: START_BALANCE, created: serverTimestamp(), avatar: '🐷', inventory: [] });
+      await setDoc(doc(db,'users', uid), { username, usernameLower: nameLower, email, balance: START_BALANCE, created: serverTimestamp(), avatar: '🐷', inventory: [], isAdmin: false });
       await setDoc(doc(db,'usernames', nameLower), { uid });
     } catch (err) { try { await deleteUser(cred.user); } catch {} throw err; }
     showToast('Аккаунт создан! +1000 пятоков', 'success'); f.reset();
@@ -513,17 +519,22 @@ onAuthStateChanged(auth, async user=>{
   if(!snap.exists()){ await signOut(auth); return; }
   const data = snap.data();
   currentName = data.username;
+  isAdmin = data.isAdmin === true;
   
   $('#prof-username').textContent = currentName;
   $('#prof-email').textContent = data.email || '—';
   renderAvatarPicker(data.avatar || '🐷');
+  
+  if (isAdmin) $('#nav-admin').hidden = false;
+  else $('#nav-admin').hidden = true;
+
   showDash();
   attachListeners();
 });
 
 function cleanupListeners(){
-  unsubUser?.(); unsubSent?.(); unsubRecv?.(); unsubLeader?.();
-  unsubUser = unsubSent = unsubRecv = unsubLeader = null;
+  unsubUser?.(); unsubSent?.(); unsubRecv?.(); unsubLeader?.(); unsubAdmin?.();
+  unsubUser = unsubSent = unsubRecv = unsubLeader = unsubAdmin = null;
   sentTx = []; recvTx = [];
 }
 
@@ -566,9 +577,67 @@ function attachListeners(){
       list.appendChild(div); rank++;
     });
   });
+
+  if (isAdmin) {
+    const qAdmin = query(collection(db, 'users'), orderBy('username', 'asc'));
+    unsubAdmin = onSnapshot(qAdmin, snap => {
+      const list = $('#admin-user-list'); list.innerHTML = '';
+      snap.forEach(docSnap => {
+        const u = docSnap.data();
+        const uid = docSnap.id;
+        const div = document.createElement('div');
+        div.className = 'admin-user-row';
+        div.innerHTML = `
+          <div class="admin-user-info">
+            <span class="admin-user-name">${esc(u.username)}</span>
+            <span class="admin-user-bal">${fmt(u.balance)} пят.</span>
+          </div>
+          <div class="admin-controls">
+            <input type="number" class="admin-input" id="adm-inp-${uid}" placeholder="0" min="1">
+            <button class="admin-btn plus" onclick="adminAdd('${uid}', 1)">+</button>
+            <button class="admin-btn minus" onclick="adminAdd('${uid}', -1)">-</button>
+          </div>
+        `;
+        list.appendChild(div);
+      });
+    });
+  }
 }
 
-// --- РЕНДЕР ИНВЕНТАРЯ ---
+window.adminAdd = async function(targetUid, multiplier) {
+  const inp = document.getElementById(`adm-inp-${targetUid}`);
+  const amount = Number(inp.value);
+  if (!Number.isInteger(amount) || amount <= 0) return showToast('Введите сумму больше 0', 'error');
+  
+  try {
+    await runTransaction(db, async (tx) => {
+      const uRef = doc(db, 'users', targetUid);
+      const uSnap = await tx.get(uRef);
+      if (!uSnap.exists()) throw new Error('Пользователь не найден');
+      
+      const currentBal = uSnap.data().balance;
+      const newBal = currentBal + (amount * multiplier);
+      
+      if (newBal < 0) throw new Error('Баланс не может быть отрицательным');
+      
+      tx.update(uRef, { balance: newBal });
+    });
+
+    await addDoc(collection(db, 'transactions'), {
+      from: multiplier > 0 ? 'bank' : targetUid,
+      fromName: multiplier > 0 ? 'Админ (Начисление)' : targetUid,
+      to: multiplier > 0 ? targetUid : 'bank',
+      toName: multiplier > 0 ? targetUid : 'Админ (Списание)',
+      amount,
+      ts: serverTimestamp()
+    });
+
+    inp.value = '';
+    showToast(`Успешно ${multiplier > 0 ? 'начислено' : 'списано'} ${amount} пятоков`, 'success');
+  } catch(e) { showToast(e.message, 'error'); }
+}
+
+// --- ИНВЕНТАРЬ ---
 function renderInventory() {
   const grid = $('#inventory-grid');
   if (!currentInventory.length) {
@@ -592,7 +661,6 @@ function renderInventory() {
   });
 }
 
-// --- ИСТОРИЯ ---
 function renderHistory(){
   const all = [...sentTx.map(t=>({...t, incoming:false})), ...recvTx.map(t=>({...t, incoming:true}))];
   all.sort((a,b)=> (b.ts?.seconds||0) - (a.ts?.seconds||0));
@@ -610,7 +678,6 @@ function renderHistory(){
   list.appendChild(frag);
 }
 
-// --- ПЕРЕВОД ---
 $('#transfer-form').addEventListener('submit', async e=>{
   e.preventDefault();
   const f = e.target, btn = f.querySelector('button');
@@ -640,7 +707,6 @@ $('#transfer-form').addEventListener('submit', async e=>{
   } catch(err){ showToast(err.message, 'error'); } finally { btn.disabled = false; }
 });
 
-// --- ГЕНЕРАЦИЯ КАРТЫ ---
 $('#gen-card-btn').addEventListener('click', async ()=>{
   const btn = $('#gen-card-btn'); btn.disabled = true; btn.textContent = 'Выпускаем...';
   try {
@@ -655,7 +721,6 @@ $('#gen-card-btn').addEventListener('click', async ()=>{
 
 $('#bank-card').addEventListener('click', () => { document.querySelectorAll('.bank-card .blurred').forEach(el => el.classList.toggle('blurred')); });
 
-// --- ИГРА РУЛЕТКА ---
 $('#game-form').addEventListener('submit', async e => {
   e.preventDefault();
   const f = e.target, btn = f.querySelector('button');
@@ -676,7 +741,6 @@ $('#game-form').addEventListener('submit', async e => {
   } catch (err) { showToast(err.message, 'error'); } finally { btn.disabled = false; btn.textContent = 'Крутить!'; }
 });
 
-// --- КЕЙСЫ ---
 window.openCase = async function(caseType) {
   const price = caseType === 'basic' ? 500 : 2000;
   if (currentBalance < price) return showToast('Недостаточно пятоков!', 'error');
@@ -731,69 +795,49 @@ window.openCase = async function(caseType) {
   }, 1600);
 }
 
-window.closeCaseModal = function() {
-  $('#case-modal').hidden = true;
-}
+window.closeCaseModal = function() { $('#case-modal').hidden = true; }
 
-// --- ПРОДАЖА ---
 window.sellItem = async function(index) {
   const item = currentInventory[index];
   if (!item) return;
-  
   try {
     await runTransaction(db, async (tx) => {
       const uRef = doc(db, 'users', currentUid);
       const uSnap = await tx.get(uRef);
       const bal = uSnap.data().balance;
-      
-      tx.update(uRef, { 
-        balance: bal + item.value,
-        inventory: arrayRemove(item)
-      });
+      tx.update(uRef, { balance: bal + item.value, inventory: arrayRemove(item) });
     });
     showToast(`Вы продали ${item.name} за ${item.value} пятоков!`, 'success');
   } catch(e) { showToast('Ошибка при продаже', 'error'); }
 }
 
-// --- ПОДАРОК (КАСТОМНАЯ МОДАЛКА) ---
 window.openGiftModal = function(index) {
   const item = currentInventory[index];
   if (!item) return;
-  
   selectedGiftItem = item;
   $('#gift-modal-icon').textContent = item.icon;
   $('#gift-modal-item-name').textContent = item.name;
-  $('#gift-recipient').value = ''; // Очищаем поле
+  $('#gift-recipient').value = '';
   $('#gift-modal-overlay').hidden = false;
   setTimeout(() => $('#gift-recipient').focus(), 100);
 }
 
-window.closeGiftModal = function() {
-  $('#gift-modal-overlay').hidden = true;
-  selectedGiftItem = null;
-}
+window.closeGiftModal = function() { $('#gift-modal-overlay').hidden = true; selectedGiftItem = null; }
 
-// Закрытие по клику вне окна
-$('#gift-modal-overlay').addEventListener('click', (e) => {
-  if (e.target === $('#gift-modal-overlay')) closeGiftModal();
-});
+$('#gift-modal-overlay').addEventListener('click', (e) => { if (e.target === $('#gift-modal-overlay')) closeGiftModal(); });
 
-// Обработка формы подарка
 $('#gift-form').addEventListener('submit', async (e) => {
   e.preventDefault();
   if (!selectedGiftItem) return;
-  
   const recipientName = $('#gift-recipient').value.trim();
   if (!recipientName) return;
-  
   const btn = e.target.querySelector('button[type="submit"]');
   btn.disabled = true; btn.textContent = 'Отправляем...';
 
   const nameLower = recipientName.toLowerCase();
   if (nameLower === currentName.toLowerCase()) {
     showToast('Нельзя подарить себе', 'error');
-    btn.disabled = false; btn.textContent = 'Подарить';
-    return;
+    btn.disabled = false; btn.textContent = 'Подарить'; return;
   }
 
   try {
@@ -804,28 +848,19 @@ $('#gift-form').addEventListener('submit', async (e) => {
     await runTransaction(db, async (tx) => {
       const fromRef = doc(db, 'users', currentUid);
       const toRef = doc(db, 'users', toUid);
-      const fromSnap = await tx.get(fromRef);
-      const toSnap = await tx.get(toRef);
-
+      const fromSnap = await tx.get(fromRef); const toSnap = await tx.get(toRef);
       tx.update(fromRef, { inventory: arrayRemove(selectedGiftItem) });
       tx.update(toRef, { inventory: arrayUnion(selectedGiftItem) });
     });
 
     await addDoc(collection(db, 'transactions'), {
-      from: currentUid, fromName: currentName,
-      to: toUid, toName: recipientName,
-      amount: 0,
-      comment: `Подарок: ${selectedGiftItem.name}`,
-      ts: serverTimestamp()
+      from: currentUid, fromName: currentName, to: toUid, toName: recipientName,
+      amount: 0, comment: `Подарок: ${selectedGiftItem.name}`, ts: serverTimestamp()
     });
 
     showToast(`Вы подарили ${selectedGiftItem.name} пользователю ${recipientName}!`, 'success');
     closeGiftModal();
-  } catch(err) { 
-    showToast(err.message || 'Ошибка при дарении', 'error'); 
-  } finally {
-    btn.disabled = false; btn.textContent = 'Подарить';
-  }
+  } catch(err) { showToast(err.message || 'Ошибка при дарении', 'error'); } finally { btn.disabled = false; btn.textContent = 'Подарить'; }
 });
 
 </script>
