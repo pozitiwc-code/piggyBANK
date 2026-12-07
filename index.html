@@ -15,6 +15,8 @@
     --input-bg: rgba(0,0,0,.3);
     --card-shadow: 0 10px 30px -10px rgba(0,0,0,0.5);
     --modal-bg: #1a1226;
+    --my-msg-bg: linear-gradient(135deg, var(--pink), var(--pink-2));
+    --their-msg-bg: rgba(255,255,255,0.1);
   }
   body.light-theme {
     --text: #2d3748; --muted: #718096;
@@ -24,6 +26,7 @@
     --input-bg: rgba(255,255,255,.9);
     --card-shadow: 0 10px 30px -10px rgba(0,0,0,0.1);
     --modal-bg: #ffffff;
+    --their-msg-bg: rgba(0,0,0,0.05);
   }
   *{box-sizing:border-box;margin:0;padding:0}
   body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
@@ -57,6 +60,9 @@
   .topbar{display:flex;justify-content:space-between;align-items:center;padding:16px 16px 0}
   .who{display:flex;align-items:center;gap:10px;font-weight:700}
   .who .avatar{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--pink),var(--pink-2));font-size:20px;text-transform:uppercase}
+  
+  .chat-icon-btn { background: var(--card); border: 1px solid var(--border); width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; cursor: pointer; transition: .2s; color: var(--text); position: relative; }
+  .chat-icon-btn:hover { background: var(--input-bg); transform: scale(1.05); }
   
   .balance-card{background:linear-gradient(135deg,rgba(255,107,157,.22),rgba(255,209,102,.12));border:1px solid rgba(255,107,157,.3)}
   .balance-label{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px}
@@ -141,13 +147,12 @@
   .btn-sell { background: rgba(74,222,128,0.2); color: var(--green); }
   .btn-gift { background: rgba(96,165,250,0.2); color: var(--blue); }
 
-  /* Анимация открытия кейса */
+  /* --- МОДАЛКИ --- */
   .case-modal { position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 1000; display: flex; flex-direction: column; align-items: center; justify-content: center; backdrop-filter: blur(5px); }
   .case-opening { font-size: 80px; animation: pop 0.5s ease infinite alternate; }
   @keyframes pop { from { transform: scale(0.9); } to { transform: scale(1.1); } }
   .case-result { text-align: center; color: white; margin-top: 20px; animation: fade .5s ease; }
 
-  /* --- КАСТОМНЫЕ МОДАЛКИ --- */
   .custom-modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); backdrop-filter: blur(4px); z-index: 2000; display: flex; align-items: center; justify-content: center; animation: fade .2s ease; }
   .custom-modal { background: var(--modal-bg); border: 1px solid var(--border); border-radius: 20px; padding: 24px; width: 90%; max-width: 400px; box-shadow: var(--card-shadow); animation: slideDown .2s ease; }
   .custom-modal h3 { font-size: 20px; margin-bottom: 8px; text-align: center; }
@@ -165,6 +170,35 @@
   .admin-btn { padding: 6px 10px; border-radius: 6px; border: 0; font-weight: 700; cursor: pointer; font-size: 14px; }
   .admin-btn.plus { background: rgba(74,222,128,0.2); color: var(--green); }
   .admin-btn.minus { background: rgba(248,113,113,0.2); color: var(--red); }
+
+  /* --- ЧАТ --- */
+  .chat-overlay { position: fixed; inset: 0; background: var(--bg-main); z-index: 3000; display: flex; flex-direction: column; animation: slideLeft .2s ease; }
+  @keyframes slideLeft { from { transform: translateX(100%); } to { transform: translateX(0); } }
+  .chat-header { display: flex; justify-content: space-between; align-items: center; padding: 16px; border-bottom: 1px solid var(--border); background: var(--nav-bg); backdrop-filter: blur(10px); }
+  .chat-header h2 { font-size: 20px; font-weight: 800; }
+  .chat-close { background: transparent; border: 0; color: var(--text); font-size: 24px; cursor: pointer; padding: 5px; }
+  .chat-content { flex: 1; display: flex; flex-direction: column; max-width: 480px; width: 100%; margin: 0 auto; overflow: hidden; }
+  
+  .chat-user-list { flex: 1; overflow-y: auto; padding: 16px; }
+  .chat-user-item { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 12px; cursor: pointer; transition: .2s; }
+  .chat-user-item:hover { background: var(--input-bg); }
+  .chat-user-item .leader-avatar { width: 44px; height: 44px; font-size: 24px; }
+  .chat-user-name { font-weight: 600; font-size: 16px; }
+
+  .chat-window { flex: 1; display: flex; flex-direction: column; height: 100%; }
+  .chat-window-header { padding: 16px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 12px; background: var(--card); }
+  .chat-back { background: transparent; border: 0; color: var(--text); font-size: 20px; cursor: pointer; padding-right: 10px; }
+  .chat-messages { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+  
+  .msg-bubble { max-width: 80%; padding: 10px 14px; border-radius: 16px; font-size: 14px; line-height: 1.4; position: relative; word-wrap: break-word; }
+  .msg-my { align-self: flex-end; background: var(--my-msg-bg); color: white; border-bottom-right-radius: 4px; }
+  .msg-their { align-self: flex-start; background: var(--their-msg-bg); color: var(--text); border-bottom-left-radius: 4px; }
+  .msg-time { font-size: 10px; opacity: 0.7; margin-top: 4px; text-align: right; display: block; }
+  
+  .chat-input-area { padding: 16px; background: var(--nav-bg); border-top: 1px solid var(--border); display: flex; gap: 10px; }
+  .chat-input-area input { flex: 1; padding: 12px 16px; border-radius: 24px; border: 1px solid var(--border); background: var(--input-bg); color: var(--text); outline: none; font-family: inherit; }
+  .chat-input-area button { background: var(--pink); color: white; border: 0; border-radius: 50%; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; font-size: 18px; cursor: pointer; transition: .2s; }
+  .chat-input-area button:active { transform: scale(0.9); }
 
   /* НАВИГАЦИЯ */
   .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--nav-bg); backdrop-filter: blur(20px); border-top: 1px solid var(--border); display: flex; justify-content: center; padding: 10px 0 calc(10px + env(safe-area-inset-bottom)); z-index: 100; }
@@ -187,6 +221,7 @@
 <div id="toast-container"></div>
 
 <div class="app">
+  <!-- АВТОРИЗАЦИЯ -->
   <section id="auth-screen" class="screen">
     <div class="logo">🐷</div>
     <h1>Piggy Bank</h1>
@@ -211,9 +246,11 @@
     </div>
   </section>
 
+  <!-- ЛИЧНЫЙ КАБИНЕТ -->
   <section id="dash-screen" class="screen" hidden>
     <div class="topbar">
       <div class="who"><div class="avatar" id="avatar">?</div><span id="me">—</span></div>
+      <button class="chat-icon-btn" id="chat-icon-btn">💬</button>
     </div>
 
     <!-- ГЛАВНЫЙ -->
@@ -335,6 +372,35 @@
   </nav>
 </div>
 
+<!-- ЧАТ ОКНО -->
+<div id="chat-overlay" class="chat-overlay" hidden>
+  <div class="chat-header">
+    <h2>Сообщения</h2>
+    <button class="chat-close" id="chat-close-btn">✖</button>
+  </div>
+  <div class="chat-content">
+    <!-- Список пользователей -->
+    <div id="chat-list-view" class="chat-user-list">
+      <p class="empty">Загрузка контактов...</p>
+    </div>
+    
+    <!-- Окно переписки -->
+    <div id="chat-window" class="chat-window" hidden>
+      <div class="chat-window-header">
+        <button class="chat-back" id="chat-back-btn">←</button>
+        <span id="chat-with-name" class="chat-user-name">—</span>
+      </div>
+      <div class="chat-messages" id="chat-messages">
+        <p class="empty">Начните общение!</p>
+      </div>
+      <form id="chat-form" class="chat-input-area">
+        <input type="text" id="chat-input" placeholder="Написать сообщение..." autocomplete="off" required>
+        <button type="submit">➤</button>
+      </form>
+    </div>
+  </div>
+</div>
+
 <!-- МОДАЛКИ -->
 <div id="case-modal" class="case-modal" hidden>
   <div class="case-opening" id="case-opening-icon">🎁</div>
@@ -369,7 +435,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import {
   getFirestore, doc, getDoc, setDoc, updateDoc, runTransaction, arrayUnion, arrayRemove,
-  collection, query, where, limit, orderBy, onSnapshot, addDoc, serverTimestamp, increment
+  collection, query, where, limit, orderBy, onSnapshot, addDoc, serverTimestamp, getDocs
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
 /* ==== ТВОЙ КОНФИГ FIREBASE ==== */
@@ -413,6 +479,8 @@ const RARITY_NAMES = { common: 'Обычный', rare: 'Редкий', epic: 'Э
 
 let selectedGiftItem = null;
 let isAdmin = false;
+let currentChatUid = null;
+let unsubMessages = null;
 
 function showToast(message, type = 'info') {
   const container = $('#toast-container');
@@ -452,7 +520,7 @@ let currentInventory = [];
 let unsubUser = null, unsubSent = null, unsubRecv = null, unsubLeader = null, unsubAdmin = null;
 let sentTx = [], recvTx = [];
 
-function showAuth(){ $('#auth-screen').hidden=false; $('#dash-screen').hidden=true; $('#bottom-nav').hidden = true; }
+function showAuth(){ $('#auth-screen').hidden=false; $('#dash-screen').hidden=true; $('#bottom-nav').hidden = true; $('#chat-overlay').hidden = true; }
 function showDash(){ $('#auth-screen').hidden=true;  $('#dash-screen').hidden=false; $('#bottom-nav').hidden = false; }
 
 document.querySelectorAll('.nav-item').forEach(btn => {
@@ -536,6 +604,7 @@ function cleanupListeners(){
   unsubUser?.(); unsubSent?.(); unsubRecv?.(); unsubLeader?.(); unsubAdmin?.();
   unsubUser = unsubSent = unsubRecv = unsubLeader = unsubAdmin = null;
   sentTx = []; recvTx = [];
+  if(unsubMessages) { unsubMessages(); unsubMessages = null; }
 }
 
 function attachListeners(){
@@ -604,6 +673,111 @@ function attachListeners(){
   }
 }
 
+// --- ЧАТ ЛОГИКА ---
+$('#chat-icon-btn').addEventListener('click', () => {
+  $('#chat-overlay').hidden = false;
+  $('#chat-list-view').hidden = false;
+  $('#chat-window').hidden = true;
+  loadChatUsers();
+});
+
+$('#chat-close-btn').addEventListener('click', () => {
+  $('#chat-overlay').hidden = true;
+  if(unsubMessages) { unsubMessages(); unsubMessages = null; }
+});
+
+$('#chat-back-btn').addEventListener('click', () => {
+  $('#chat-list-view').hidden = false;
+  $('#chat-window').hidden = true;
+  if(unsubMessages) { unsubMessages(); unsubMessages = null; }
+});
+
+async function loadChatUsers() {
+  const list = $('#chat-list-view');
+  list.innerHTML = '<p class="empty">Загрузка...</p>';
+  try {
+    const snap = await getDocs(query(collection(db, 'users'), orderBy('username', 'asc')));
+    list.innerHTML = '';
+    let count = 0;
+    snap.forEach(docSnap => {
+      if(docSnap.id === currentUid) return; // Себя не показываем
+      const u = docSnap.data();
+      count++;
+      const div = document.createElement('div');
+      div.className = 'chat-user-item';
+      div.innerHTML = `
+        <div class="leader-avatar">${u.avatar || '🐷'}</div>
+        <div class="chat-user-name">${esc(u.username)}</div>
+      `;
+      div.onclick = () => openChatWindow(docSnap.id, u.username, u.avatar);
+      list.appendChild(div);
+    });
+    if(count === 0) list.innerHTML = '<p class="empty">Пока нет других пользователей</p>';
+  } catch(e) {
+    list.innerHTML = '<p class="empty">Ошибка загрузки</p>';
+  }
+}
+
+function openChatWindow(uid, name, avatar) {
+  currentChatUid = uid;
+  $('#chat-list-view').hidden = true;
+  $('#chat-window').hidden = false;
+  $('#chat-with-name').textContent = name;
+  $('#chat-messages').innerHTML = '<p class="empty">Загрузка сообщений...</p>';
+
+  const chatId = [currentUid, uid].sort().join('_');
+
+  if(unsubMessages) unsubMessages();
+
+  // Убрали orderBy, чтобы не требовался индекс Firebase
+  unsubMessages = onSnapshot(query(collection(db, 'messages'), where('chatId', '==', chatId)), snap => {
+    const msgs = snap.docs.map(d => d.data());
+    // Сортируем локально
+    msgs.sort((a, b) => (a.ts?.seconds || 0) - (b.ts?.seconds || 0));
+    
+    const container = $('#chat-messages');
+    if(msgs.length === 0) {
+      container.innerHTML = '<p class="empty" style="margin-top: 20px;">Напишите первое сообщение!</p>';
+      return;
+    }
+    
+    container.innerHTML = '';
+    msgs.forEach(m => {
+      const isMe = m.from === currentUid;
+      const div = document.createElement('div');
+      div.className = 'msg-bubble ' + (isMe ? 'msg-my' : 'msg-their');
+      const date = m.ts?.toDate ? m.ts.toDate().toLocaleTimeString('ru-RU', {hour: '2-digit', minute:'2-digit'}) : '';
+      div.innerHTML = `${esc(m.text)} <span class="msg-time">${date}</span>`;
+      container.appendChild(div);
+    });
+    container.scrollTop = container.scrollHeight;
+  });
+}
+
+$('#chat-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const input = $('#chat-input');
+  const text = input.value.trim();
+  if(!text || !currentChatUid) return;
+
+  input.value = '';
+  const chatId = [currentUid, currentChatUid].sort().join('_');
+
+  try {
+    await addDoc(collection(db, 'messages'), {
+      chatId,
+      from: currentUid,
+      fromName: currentName,
+      to: currentChatUid,
+      text,
+      ts: serverTimestamp()
+    });
+  } catch(e) {
+    showToast('Ошибка отправки', 'error');
+  }
+});
+
+// --- ВСЕ ОСТАЛЬНЫЕ ФУНКЦИИ ---
 window.adminAdd = async function(targetUid, multiplier) {
   const inp = document.getElementById(`adm-inp-${targetUid}`);
   const amount = Number(inp.value);
@@ -614,12 +788,9 @@ window.adminAdd = async function(targetUid, multiplier) {
       const uRef = doc(db, 'users', targetUid);
       const uSnap = await tx.get(uRef);
       if (!uSnap.exists()) throw new Error('Пользователь не найден');
-      
       const currentBal = uSnap.data().balance;
       const newBal = currentBal + (amount * multiplier);
-      
       if (newBal < 0) throw new Error('Баланс не может быть отрицательным');
-      
       tx.update(uRef, { balance: newBal });
     });
 
@@ -628,16 +799,13 @@ window.adminAdd = async function(targetUid, multiplier) {
       fromName: multiplier > 0 ? 'Админ (Начисление)' : targetUid,
       to: multiplier > 0 ? targetUid : 'bank',
       toName: multiplier > 0 ? targetUid : 'Админ (Списание)',
-      amount,
-      ts: serverTimestamp()
+      amount, ts: serverTimestamp()
     });
-
     inp.value = '';
     showToast(`Успешно ${multiplier > 0 ? 'начислено' : 'списано'} ${amount} пятоков`, 'success');
   } catch(e) { showToast(e.message, 'error'); }
 }
 
-// --- ИНВЕНТАРЬ ---
 function renderInventory() {
   const grid = $('#inventory-grid');
   if (!currentInventory.length) {
@@ -773,12 +941,8 @@ window.openCase = async function(caseType) {
         const uSnap = await tx.get(uRef);
         const bal = uSnap.data().balance;
         if (bal < price) throw new Error('Недостаточно средств');
-
         const newItem = { ...droppedItem, uniqueId: Date.now().toString() };
-        tx.update(uRef, { 
-          balance: bal - price,
-          inventory: arrayUnion(newItem)
-        });
+        tx.update(uRef, { balance: bal - price, inventory: arrayUnion(newItem) });
       });
 
       iconEl.textContent = droppedItem.icon;
@@ -787,7 +951,6 @@ window.openCase = async function(caseType) {
       $('#res-rarity').textContent = RARITY_NAMES[droppedItem.rarity];
       $('#res-rarity').className = 'inv-rarity rarity-' + droppedItem.rarity;
       resEl.hidden = false;
-      
     } catch (err) {
       closeCaseModal();
       showToast(err.message, 'error');
