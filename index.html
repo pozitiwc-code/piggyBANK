@@ -100,6 +100,17 @@
   .skin-neon { --card-bg: linear-gradient(135deg, #0f0c29, #302b63, #24243e); --card-text: #00f3ff; box-shadow: 0 0 20px rgba(0, 243, 255, 0.4); border-color: #00f3ff; }
   .skin-gold { --card-bg: linear-gradient(135deg, #1a1a1a, #4a3b1a, #1a1a1a); --card-text: #ffd700; box-shadow: 0 0 20px rgba(255, 215, 0, 0.4); border-color: #ffd700; }
   .skin-hacker { --card-bg: #000000; --card-text: #00ff00; box-shadow: 0 0 20px rgba(0, 255, 0, 0.4); border-color: #00ff00; font-family: monospace; }
+  
+  /* АНИМЕ СКИН */
+  .skin-anime { 
+    --card-bg: url('https://images.unsplash.com/photo-1578632767115-351597cf2477?q=80&w=600&auto=format&fit=crop') center/cover; 
+    --card-text: #ffffff; 
+    border-color: #ff69b4; 
+    box-shadow: 0 0 20px rgba(255, 105, 180, 0.6); 
+  }
+  .skin-anime .bc-header, .skin-anime .bc-bottom, .skin-anime .bc-number { 
+    text-shadow: 1px 1px 3px rgba(0,0,0,0.9), 0 0 5px rgba(0,0,0,0.5); 
+  }
 
   .chart-container { height: 150px; width: 100%; margin-top: 10px; }
 
@@ -157,6 +168,7 @@
   .skin-preview-neon { background: linear-gradient(135deg, #0f0c29, #302b63); border-color: #00f3ff; box-shadow: 0 0 10px rgba(0,243,255,0.5); }
   .skin-preview-gold { background: linear-gradient(135deg, #1a1a1a, #4a3b1a); border-color: #ffd700; box-shadow: 0 0 10px rgba(255,215,0,0.5); }
   .skin-preview-hacker { background: #000; border-color: #00ff00; box-shadow: 0 0 10px rgba(0,255,0,0.5); }
+  .skin-preview-anime { background: url('https://images.unsplash.com/photo-1578632767115-351597cf2477?q=80&w=600&auto=format&fit=crop') center/cover; border-color: #ff69b4; box-shadow: 0 0 10px rgba(255,105,180,0.5); }
 
   .inventory-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 10px; }
   .inv-item { background: var(--input-bg); border: 1px solid var(--border); border-radius: 12px; padding: 12px; text-align: center; display: flex; flex-direction: column; align-items: center; position: relative; }
@@ -405,6 +417,11 @@
             <div class="skin-preview skin-preview-hacker"></div>
             <div class="case-name">Хакер</div>
             <div class="case-price">30 000 пят.</div>
+          </div>
+          <div class="skin-card" onclick="buySkin('anime', 50000)">
+            <div class="skin-preview skin-preview-anime"></div>
+            <div class="case-name">Аниме Тян</div>
+            <div class="case-price">50 000 пят.</div>
           </div>
           <div class="skin-card" onclick="buySkin('default', 0)">
             <div class="skin-preview skin-preview-default"></div>
@@ -1009,6 +1026,9 @@ function attachListeners(){
 
 // --- ПОКУПКА СКИНА ---
 window.buySkin = async function(skinId, price) {
+  if (!currentUserData?.card) {
+    return showToast('Сначала выпустите карту, чтобы менять её дизайн!', 'error');
+  }
   if (currentUserData?.skin === skinId) return showToast('У вас уже установлен этот скин', 'info');
   if (currentBalance < price) return showToast('Недостаточно пятоков!', 'error');
 
@@ -1023,6 +1043,7 @@ window.buySkin = async function(skinId, price) {
     });
     
     playSound('win');
+    confetti({ particleCount: 50, spread: 60, origin: { y: 0.8 } });
     showToast('Скин успешно куплен и установлен!', 'success');
   } catch (e) {
     showToast(e.message, 'error');
@@ -1060,7 +1081,7 @@ window.openUserProfile = async function(uid) {
   $('#up-name').textContent = 'Загрузка...';
   $('#up-balance').textContent = '...';
   $('#up-title').style.display = 'none';
-  $('#up-card-container').style.display = 'none'; // Прячем карту до загрузки
+  $('#up-card-container').style.display = 'none';
 
   try {
     const snap = await getDoc(doc(db, 'users', uid));
@@ -1085,10 +1106,9 @@ window.openUserProfile = async function(uid) {
     const upCardEl = $('#up-bank-card');
     if (u.card) {
       cardContainer.style.display = 'block';
-      upCardEl.className = 'bank-card'; // Сброс
+      upCardEl.className = 'bank-card';
       if (u.skin && u.skin !== 'default') upCardEl.classList.add('skin-' + u.skin);
       
-      // Маскируем номер (оставляем только последние 4 цифры)
       const maskedNum = '**** **** **** ' + u.card.number.slice(-4);
       $('#up-bc-number').textContent = maskedNum;
       $('#up-bc-holder').textContent = u.username.toUpperCase();
