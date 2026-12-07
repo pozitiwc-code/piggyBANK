@@ -14,6 +14,7 @@
     --bg-main: radial-gradient(circle at 20% 0%,#3a1d4d 0%,#1a1226 45%,#0f0a17 100%);
     --input-bg: rgba(0,0,0,.3);
     --card-shadow: 0 10px 30px -10px rgba(0,0,0,0.5);
+    --modal-bg: #1a1226;
   }
   body.light-theme {
     --text: #2d3748; --muted: #718096;
@@ -22,6 +23,7 @@
     --bg-main: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);
     --input-bg: rgba(255,255,255,.9);
     --card-shadow: 0 10px 30px -10px rgba(0,0,0,0.1);
+    --modal-bg: #ffffff;
   }
   *{box-sizing:border-box;margin:0;padding:0}
   body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
@@ -50,6 +52,7 @@
   .btn:active{transform:scale(.98)}
   .btn.primary{background:linear-gradient(135deg,var(--pink),var(--pink-2));color:#fff;box-shadow:0 8px 24px -8px rgba(255,107,157,.7)}
   .btn.primary:disabled{opacity:.55;cursor:not-allowed}
+  .btn.secondary{background:var(--input-bg);color:var(--text);border:1px solid var(--border)}
   
   .topbar{display:flex;justify-content:space-between;align-items:center;padding:16px 16px 0}
   .who{display:flex;align-items:center;gap:10px;font-weight:700}
@@ -143,6 +146,22 @@
   .case-opening { font-size: 80px; animation: pop 0.5s ease infinite alternate; }
   @keyframes pop { from { transform: scale(0.9); } to { transform: scale(1.1); } }
   .case-result { text-align: center; color: white; margin-top: 20px; animation: fade .5s ease; }
+
+  /* --- КАСТОМНАЯ МОДАЛКА (ПОДАРОК) --- */
+  .custom-modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.6); backdrop-filter: blur(4px);
+    z-index: 2000; display: flex; align-items: center; justify-content: center;
+    animation: fade .2s ease;
+  }
+  .custom-modal {
+    background: var(--modal-bg); border: 1px solid var(--border);
+    border-radius: 20px; padding: 24px; width: 90%; max-width: 400px;
+    box-shadow: var(--card-shadow); animation: slideDown .2s ease;
+  }
+  .custom-modal h3 { font-size: 20px; margin-bottom: 8px; text-align: center; }
+  .custom-modal p { font-size: 14px; color: var(--muted); text-align: center; margin-bottom: 20px; }
+  .custom-modal .modal-icon { font-size: 48px; text-align: center; display: block; margin-bottom: 10px; }
+  .modal-actions { display: flex; gap: 10px; margin-top: 20px; }
 
   /* НАВИГАЦИЯ */
   .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--nav-bg); backdrop-filter: blur(20px); border-top: 1px solid var(--border); display: flex; justify-content: center; padding: 10px 0 calc(10px + env(safe-area-inset-bottom)); z-index: 100; }
@@ -251,7 +270,7 @@
       </div>
     </div>
 
-    <!-- КЕЙСЫ И ИНВЕНТАРЬ (НОВАЯ ВКЛАДКА) -->
+    <!-- КЕЙСЫ -->
     <div id="view-cases" class="view" hidden>
       <div class="card">
         <div class="section-title">📦 Магазин кейсов</div>
@@ -268,7 +287,6 @@
           </div>
         </div>
       </div>
-      
       <div class="card">
         <div class="section-title">🎒 Мой инвентарь</div>
         <div class="inventory-grid" id="inventory-grid">
@@ -307,7 +325,7 @@
   </nav>
 </div>
 
-<!-- МОДАЛКА ДЛЯ ОТКРЫТИЯ КЕЙСА -->
+<!-- МОДАЛКА ОТКРЫТИЯ КЕЙСА -->
 <div id="case-modal" class="case-modal" hidden>
   <div class="case-opening" id="case-opening-icon">🎁</div>
   <div class="case-result" id="case-result" hidden>
@@ -315,6 +333,22 @@
     <div style="font-size: 20px; font-weight: 800; margin-bottom: 5px;" id="res-name">Ноутбук</div>
     <div style="font-size: 14px; opacity: 0.8;" id="res-rarity">Редкий</div>
     <button class="btn primary" style="margin-top: 20px;" onclick="closeCaseModal()">Забрать</button>
+  </div>
+</div>
+
+<!-- КАСТОМНАЯ МОДАЛКА ДЛЯ ПОДАРКА -->
+<div id="gift-modal-overlay" class="custom-modal-overlay" hidden>
+  <div class="custom-modal">
+    <span class="modal-icon" id="gift-modal-icon">☕</span>
+    <h3>Подарить предмет</h3>
+    <p>Введите логин пользователя, которому хотите подарить <b id="gift-modal-item-name"></b>.</p>
+    <form id="gift-form">
+      <input type="text" id="gift-recipient" placeholder="Логин получателя" required autocomplete="off">
+      <div class="modal-actions">
+        <button type="button" class="btn secondary" onclick="closeGiftModal()">Отмена</button>
+        <button type="submit" class="btn primary">Подарить</button>
+      </div>
+    </form>
   </div>
 </div>
 
@@ -368,6 +402,8 @@ const ITEMS_POOL = {
   ]
 };
 const RARITY_NAMES = { common: 'Обычный', rare: 'Редкий', epic: 'Эпический', legendary: 'Легендарный' };
+
+let selectedGiftItem = null;
 
 function showToast(message, type = 'info') {
   const container = $('#toast-container');
@@ -549,7 +585,7 @@ function renderInventory() {
       <div class="inv-rarity rarity-${item.rarity}">${RARITY_NAMES[item.rarity]}</div>
       <div class="inv-actions">
         <button class="inv-btn btn-sell" onclick="sellItem(${index})">${item.value} 🪙</button>
-        <button class="inv-btn btn-gift" onclick="giftItem(${index})">🎁</button>
+        <button class="inv-btn btn-gift" onclick="openGiftModal(${index})">🎁</button>
       </div>
     `;
     grid.appendChild(div);
@@ -648,7 +684,6 @@ window.openCase = async function(caseType) {
   const modal = $('#case-modal'); const iconEl = $('#case-opening-icon'); const resEl = $('#case-result');
   modal.hidden = false; resEl.hidden = true; iconEl.textContent = caseType === 'basic' ? '🎁' : '💎';
   
-  // Анимация кручения
   let ticks = 0;
   const anim = setInterval(() => {
     iconEl.textContent = ['🎁', '💎', '🍎', '📚', '🎧', '👑', '💻', '📱'][Math.floor(Math.random() * 8)];
@@ -659,7 +694,6 @@ window.openCase = async function(caseType) {
   setTimeout(async () => {
     clearInterval(anim);
     try {
-      // Выбираем предмет
       const pool = ITEMS_POOL[caseType];
       const roll = Math.random() * 100;
       let currentChance = 0;
@@ -670,7 +704,6 @@ window.openCase = async function(caseType) {
         if (roll <= currentChance) { droppedItem = item; break; }
       }
 
-      // Списываем деньги и добавляем предмет
       await runTransaction(db, async (tx) => {
         const uRef = doc(db, 'users', currentUid);
         const uSnap = await tx.get(uRef);
@@ -684,7 +717,6 @@ window.openCase = async function(caseType) {
         });
       });
 
-      // Показываем результат
       iconEl.textContent = droppedItem.icon;
       $('#res-icon').textContent = droppedItem.icon;
       $('#res-name').textContent = droppedItem.name;
@@ -703,6 +735,7 @@ window.closeCaseModal = function() {
   $('#case-modal').hidden = true;
 }
 
+// --- ПРОДАЖА ---
 window.sellItem = async function(index) {
   const item = currentInventory[index];
   if (!item) return;
@@ -722,19 +755,50 @@ window.sellItem = async function(index) {
   } catch(e) { showToast('Ошибка при продаже', 'error'); }
 }
 
-window.giftItem = async function(index) {
+// --- ПОДАРОК (КАСТОМНАЯ МОДАЛКА) ---
+window.openGiftModal = function(index) {
   const item = currentInventory[index];
   if (!item) return;
   
-  const recipientName = prompt(`Введите логин, кому подарить "${item.name}":`);
+  selectedGiftItem = item;
+  $('#gift-modal-icon').textContent = item.icon;
+  $('#gift-modal-item-name').textContent = item.name;
+  $('#gift-recipient').value = ''; // Очищаем поле
+  $('#gift-modal-overlay').hidden = false;
+  setTimeout(() => $('#gift-recipient').focus(), 100);
+}
+
+window.closeGiftModal = function() {
+  $('#gift-modal-overlay').hidden = true;
+  selectedGiftItem = null;
+}
+
+// Закрытие по клику вне окна
+$('#gift-modal-overlay').addEventListener('click', (e) => {
+  if (e.target === $('#gift-modal-overlay')) closeGiftModal();
+});
+
+// Обработка формы подарка
+$('#gift-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (!selectedGiftItem) return;
+  
+  const recipientName = $('#gift-recipient').value.trim();
   if (!recipientName) return;
   
-  const nameLower = recipientName.trim().toLowerCase();
-  if (nameLower === currentName.toLowerCase()) return showToast('Нельзя подарить себе', 'error');
+  const btn = e.target.querySelector('button[type="submit"]');
+  btn.disabled = true; btn.textContent = 'Отправляем...';
+
+  const nameLower = recipientName.toLowerCase();
+  if (nameLower === currentName.toLowerCase()) {
+    showToast('Нельзя подарить себе', 'error');
+    btn.disabled = false; btn.textContent = 'Подарить';
+    return;
+  }
 
   try {
     const nameSnap = await getDoc(doc(db, 'usernames', nameLower));
-    if (!nameSnap.exists()) return showToast('Пользователь не найден', 'error');
+    if (!nameSnap.exists()) throw new Error('Пользователь не найден');
     const toUid = nameSnap.data().uid;
 
     await runTransaction(db, async (tx) => {
@@ -743,35 +807,25 @@ window.giftItem = async function(index) {
       const fromSnap = await tx.get(fromRef);
       const toSnap = await tx.get(toRef);
 
-      tx.update(fromRef, { inventory: arrayRemove(item) });
-      tx.update(toRef, { inventory: arrayUnion(item) });
+      tx.update(fromRef, { inventory: arrayRemove(selectedGiftItem) });
+      tx.update(toRef, { inventory: arrayUnion(selectedGiftItem) });
     });
 
     await addDoc(collection(db, 'transactions'), {
       from: currentUid, fromName: currentName,
       to: toUid, toName: recipientName,
       amount: 0,
-      comment: `Подарок: ${item.name}`,
+      comment: `Подарок: ${selectedGiftItem.name}`,
       ts: serverTimestamp()
     });
 
-    showToast(`Вы подарили ${item.name} пользователю ${recipientName}!`, 'success');
-  } catch(e) { showToast('Ошибка при дарении', 'error'); }
-}
-
-// --- ИНИЦИАЛИЗАЦИЯ ---
-onAuthStateChanged(auth, async user=>{
-  cleanupListeners();
-  if(!user){ currentUid=null; currentName=''; showAuth(); return; }
-  currentUid = user.uid;
-  const snap = await getDoc(doc(db,'users', currentUid));
-  if(!snap.exists()){ await signOut(auth); return; }
-  currentName = snap.data().username;
-  $('#prof-username').textContent = currentName;
-  $('#prof-email').textContent = snap.data().email || '—';
-  renderAvatarPicker(snap.data().avatar || '🐷');
-  showDash();
-  attachListeners();
+    showToast(`Вы подарили ${selectedGiftItem.name} пользователю ${recipientName}!`, 'success');
+    closeGiftModal();
+  } catch(err) { 
+    showToast(err.message || 'Ошибка при дарении', 'error'); 
+  } finally {
+    btn.disabled = false; btn.textContent = 'Подарить';
+  }
 });
 
 </script>
