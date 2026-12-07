@@ -205,7 +205,6 @@
   .chat-input-area button { background: var(--pink); color: white; border: 0; border-radius: 50%; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; font-size: 18px; cursor: pointer; transition: .2s; }
   .chat-input-area button:active { transform: scale(0.9); }
 
-  /* Уведомления */
   .notif-list { flex: 1; overflow-y: auto; padding: 16px; }
   .notif-item { display: flex; gap: 12px; padding: 16px; border-radius: 12px; background: var(--input-bg); margin-bottom: 10px; align-items: flex-start; transition: 0.2s; cursor: pointer; }
   .notif-item.unread { border-left: 3px solid var(--pink); background: rgba(255,107,157,0.05); }
@@ -213,7 +212,6 @@
   .notif-text { font-size: 14px; flex: 1; line-height: 1.4; }
   .notif-time { font-size: 11px; color: var(--muted); margin-top: 4px; display: block; }
 
-  /* Профиль пользователя */
   .user-profile-header { text-align: center; margin-bottom: 20px; }
   .user-profile-avatar { font-size: 64px; margin-bottom: 10px; }
   .user-profile-name { font-size: 24px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 8px; }
@@ -454,7 +452,7 @@
 
 <!-- МОДАЛКА ПРОФИЛЯ ПОЛЬЗОВАТЕЛЯ -->
 <div id="user-profile-modal" class="custom-modal-overlay" hidden onclick="if(event.target===this)this.hidden=true">
-  <div class="custom-modal" style="text-align: center;">
+  <div class="custom-modal" style="text-align: center; position: relative;">
     <button class="chat-close" style="position: absolute; top: 10px; right: 10px;" onclick="document.getElementById('user-profile-modal').hidden=true">✖</button>
     <div class="user-profile-header">
       <div class="user-profile-avatar" id="up-avatar">🐷</div>
@@ -761,7 +759,6 @@ function attachListeners(){
       }
       const div = document.createElement('div');
       div.className = 'leader-item' + (isMe ? ' leader-me' : '');
-      // Делаем клик по пользователю (кроме себя) для открытия профиля
       if (!isMe) {
         div.onclick = () => openUserProfile(docSnap.id);
       }
@@ -808,13 +805,13 @@ function attachListeners(){
     else $('#chat-badge').hidden = true;
   });
 
-   // Слушатель уведомлений
+  // Слушатель уведомлений (БЕЗ orderBy, чтобы не зависало)
   const qNotif = query(collection(db, 'notifications'), where('toUid', '==', currentUid), limit(30));
   unsubNotifs = onSnapshot(qNotif, snap => {
     let unreadCount = 0;
     const list = $('#notif-list-view'); list.innerHTML = '';
     
-    // Сортируем уведомления локально (от новых к старым)
+    // Сортируем локально по времени
     const notifs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
     notifs.sort((a, b) => (b.ts?.seconds || 0) - (a.ts?.seconds || 0));
 
@@ -822,7 +819,6 @@ function attachListeners(){
       list.innerHTML = '<p class="empty">Нет уведомлений</p>';
     } else {
       notifs.forEach(n => {
-        const n = docSnap.data();
         if (!n.read) unreadCount++;
         
         const div = document.createElement('div');
@@ -837,7 +833,7 @@ function attachListeners(){
         `;
         div.onclick = async () => {
           if (!n.read) {
-            await updateDoc(doc(db, 'notifications', docSnap.id), { read: true });
+            await updateDoc(doc(db, 'notifications', n.id), { read: true });
           }
         };
         list.appendChild(div);
@@ -886,7 +882,6 @@ window.openUserProfile = async function(uid) {
       titleEl.style.display = 'none';
     }
 
-    // Кнопка "Написать"
     const msgBtn = $('#up-msg-btn');
     msgBtn.onclick = () => {
       modal.hidden = true;
@@ -959,7 +954,6 @@ $('#daily-bonus-btn').addEventListener('click', async () => {
 window.adminSetTitle = async function(targetUid, title) {
   try {
     await updateDoc(doc(db, 'users', targetUid), { title });
-    // Отправка уведомления
     await addDoc(collection(db, 'notifications'), {
       toUid: targetUid, text: `Админ выдал вам титул: "${title || 'Без титула'}"`, icon: '👑', read: false, ts: serverTimestamp()
     });
@@ -991,7 +985,6 @@ window.adminAdd = async function(targetUid, multiplier) {
       amount, ts: serverTimestamp()
     });
 
-    // Отправка уведомления
     await addDoc(collection(db, 'notifications'), {
       toUid: targetUid, text: `Админ ${multiplier > 0 ? 'начислил' : 'списал'} вам ${amount} пятоков`, icon: multiplier > 0 ? '💸' : '⚠️', read: false, ts: serverTimestamp()
     });
@@ -1259,7 +1252,6 @@ $('#transfer-form').addEventListener('submit', async e=>{
       amount, comment: comment || '', ts: serverTimestamp() 
     });
 
-    // Уведомление получателю
     await addDoc(collection(db, 'notifications'), {
       toUid: toUid, text: `Вам перевели ${amount} пятоков от ${currentName}${comment ? '. Комментарий: "'+comment+'"' : ''}`, icon: '💰', read: false, ts: serverTimestamp()
     });
@@ -1302,7 +1294,6 @@ $('#game-form').addEventListener('submit', async e => {
     });
     await addDoc(collection(db, 'transactions'), { from: win ? 'bank' : currentUid, fromName: win ? 'Рулетка (Выигрыш)' : currentName, to: win ? currentUid : 'bank', toName: win ? currentName : 'Рулетка (Проигрыш)', amount: bet, ts: serverTimestamp() });
     
-    // Уведомление о выигрыше/проигрыше
     await addDoc(collection(db, 'notifications'), {
       toUid: currentUid, text: win ? `Вы выиграли ${bet} пятоков в рулетке!` : `Вы проиграли ${bet} пятоков в рулетке.`, icon: win ? '🎉' : '😢', read: false, ts: serverTimestamp()
     });
@@ -1348,7 +1339,6 @@ window.openCase = async function(caseType) {
         tx.update(uRef, { balance: bal - price, inventory: arrayUnion(newItem) });
       });
 
-      // Уведомление о кейсе
       await addDoc(collection(db, 'notifications'), {
         toUid: currentUid, text: `Вы открыли кейс и получили: ${droppedItem.name} (${RARITY_NAMES[droppedItem.rarity]})`, icon: droppedItem.icon, read: false, ts: serverTimestamp()
       });
@@ -1428,7 +1418,6 @@ $('#gift-form').addEventListener('submit', async (e) => {
       amount: 0, comment: `Подарок: ${selectedGiftItem.name}`, ts: serverTimestamp()
     });
 
-    // Уведомление получателю подарка
     await addDoc(collection(db, 'notifications'), {
       toUid: toUid, text: `Вам подарили предмет: ${selectedGiftItem.name} от ${currentName}`, icon: '🎁', read: false, ts: serverTimestamp()
     });
