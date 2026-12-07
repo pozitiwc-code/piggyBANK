@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>🐷 Piggy Bank</title>
+<!-- Подключаем Chart.js для графика -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <style>
   :root {
     --pink: #ff6b9d; --pink-2: #ff9a76; --gold: #ffd166;
@@ -48,8 +50,8 @@
   .tab.active{background:linear-gradient(135deg,var(--pink),var(--pink-2));color:#fff}
   
   form{display:flex;flex-direction:column;gap:10px}
-  input{padding:13px 14px;border-radius:12px;border:1px solid var(--border);background:var(--input-bg);color:var(--text);font-size:15px;outline:none;transition:.2s;font-family:inherit}
-  input:focus{border-color:var(--pink);box-shadow:0 0 0 3px rgba(255,107,157,.15)}
+  input, select {padding:13px 14px;border-radius:12px;border:1px solid var(--border);background:var(--input-bg);color:var(--text);font-size:15px;outline:none;transition:.2s;font-family:inherit}
+  input:focus, select:focus{border-color:var(--pink);box-shadow:0 0 0 3px rgba(255,107,157,.15)}
   
   .btn{padding:13px;border-radius:12px;border:0;font-size:15px;font-weight:600;cursor:pointer;transition:.15s;font-family:inherit;display:flex;justify-content:center;align-items:center;gap:8px}
   .btn:active{transform:scale(.98)}
@@ -62,7 +64,7 @@
   .who .avatar{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--pink),var(--pink-2));font-size:20px;text-transform:uppercase}
   
   .chat-icon-btn { background: var(--card); border: 1px solid var(--border); width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; cursor: pointer; transition: .2s; color: var(--text); position: relative; }
-  .chat-icon-btn:hover { background: var(--input-bg); transform: scale(1.05); }
+  .chat-badge { position: absolute; top: -2px; right: -2px; width: 12px; height: 12px; background: var(--red); border-radius: 50%; border: 2px solid var(--nav-bg); }
   
   .balance-card{background:linear-gradient(135deg,rgba(255,107,157,.22),rgba(255,209,102,.12));border:1px solid rgba(255,107,157,.3)}
   .balance-label{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px}
@@ -72,17 +74,24 @@
   .section-title{font-size:12px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);margin-bottom:14px;font-weight:600}
   [hidden]{display:none !important}
 
+  /* --- БОНУС --- */
+  .daily-bonus-card { display: flex; align-items: center; justify-content: space-between; background: linear-gradient(135deg, rgba(255,209,102,0.1), rgba(255,107,157,0.1)); border: 1px dashed var(--gold); padding: 15px; border-radius: 16px; }
+  .daily-bonus-text { font-size: 13px; color: var(--muted); }
+  .daily-bonus-text b { color: var(--gold); font-size: 16px; }
+
   /* --- КАРТА --- */
   .bank-card-container { perspective: 1000px; margin-bottom: 10px; }
   .bank-card {background: linear-gradient(135deg, #2a1b38, #4a2040);border-radius: 16px; padding: 20px; color: #fff; position: relative; overflow: hidden;border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 10px 30px -10px rgba(0,0,0,0.5);cursor: pointer; transition: transform 0.1s;}
   .bc-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; font-weight: 700; font-size: 16px; letter-spacing: 1px; }
-  .bc-chip { width: 40px; height: 30px; background: linear-gradient(135deg, #e6c27a, #ffd166); border-radius: 6px; position: relative; overflow: hidden; }
   .bc-number { font-size: 22px; letter-spacing: 2px; font-family: monospace; margin-bottom: 20px; display: flex; justify-content: space-between; transition: filter 0.3s; }
   .bc-bottom { display: flex; justify-content: space-between; align-items: flex-end; }
   .bc-label { font-size: 9px; color: #a99fb8; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 3px; }
   .bc-value { font-size: 14px; text-transform: uppercase; font-weight: 600; letter-spacing: 1px; transition: filter 0.3s; }
   .bc-number.blurred, .bc-value.blurred { filter: blur(5px); }
   .bank-card:hover .bc-number.blurred, .bank-card:hover .bc-value.blurred { filter: blur(0); }
+
+  /* --- ГРАФИК --- */
+  .chart-container { height: 150px; width: 100%; margin-top: 10px; }
 
   /* --- ИСТОРИЯ --- */
   .history{list-style:none;display:flex;flex-direction:column;gap:8px;max-height:400px;overflow-y:auto}
@@ -92,6 +101,7 @@
   .tx.out .tx-icon{background:rgba(248,113,113,.18);color:var(--red)}
   .tx-body{flex:1;min-width:0}
   .tx-title{font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .tx-comment { font-size: 12px; color: var(--pink); margin-top: 2px; font-style: italic; }
   .tx-date{font-size:12px;color:var(--muted)}
   .tx-amount{font-weight:700;white-space:nowrap;font-size:15px}
   .tx.in .tx-amount{color:var(--green)} .tx.out .tx-amount{color:var(--red)}
@@ -102,13 +112,13 @@
   .leader-item:last-child { border-bottom: none; }
   .leader-rank { font-size: 16px; font-weight: 800; color: var(--gold); width: 24px; text-align: center; }
   .leader-avatar { font-size: 20px; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; background: var(--input-bg); border-radius: 50%; }
-  .leader-name { flex: 1; font-weight: 600; font-size: 14px; }
+  .leader-name { flex: 1; font-weight: 600; font-size: 14px; display: flex; align-items: center; gap: 6px; }
+  .user-title { font-size: 10px; padding: 2px 6px; border-radius: 4px; text-transform: uppercase; font-weight: 800; }
+  .title-admin { background: rgba(248,113,113,.2); color: var(--red); }
+  .title-boar { background: rgba(168,85,247,.2); color: var(--purple); }
   .leader-bal { font-weight: 800; color: var(--gold); font-size: 14px; }
   .leader-me { background: rgba(255,107,157,0.1); border-radius: 8px; padding: 10px; margin: 0 -10px; border-bottom: none !important; }
 
-  /* --- ИГРА --- */
-  .game-box { background: linear-gradient(135deg, rgba(255,209,102,0.1), rgba(255,107,157,0.1)); border: 1px dashed var(--gold); text-align: center; padding: 20px; }
-  
   /* --- ПРОФИЛЬ --- */
   .profile-row { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--border); }
   .profile-label { color: var(--muted); font-size: 14px; }
@@ -170,6 +180,7 @@
   .admin-btn { padding: 6px 10px; border-radius: 6px; border: 0; font-weight: 700; cursor: pointer; font-size: 14px; }
   .admin-btn.plus { background: rgba(74,222,128,0.2); color: var(--green); }
   .admin-btn.minus { background: rgba(248,113,113,0.2); color: var(--red); }
+  .admin-title-select { padding: 4px; border-radius: 4px; font-size: 11px; }
 
   /* --- ЧАТ --- */
   .chat-overlay { position: fixed; inset: 0; background: var(--bg-main); z-index: 3000; display: flex; flex-direction: column; animation: slideLeft .2s ease; }
@@ -249,8 +260,11 @@
   <!-- ЛИЧНЫЙ КАБИНЕТ -->
   <section id="dash-screen" class="screen" hidden>
     <div class="topbar">
-      <div class="who"><div class="avatar" id="avatar">?</div><span id="me">—</span></div>
-      <button class="chat-icon-btn" id="chat-icon-btn">💬</button>
+      <div class="who"><div class="avatar" id="avatar">?</div><span id="me">—</span><span id="my-title" class="user-title" style="display:none;"></span></div>
+      <button class="chat-icon-btn" id="chat-icon-btn">
+        💬
+        <span id="chat-badge" class="chat-badge" hidden></span>
+      </button>
     </div>
 
     <!-- ГЛАВНЫЙ -->
@@ -260,6 +274,24 @@
         <div class="balance-value"><span id="balance">0</span> <span style="font-size:24px">пят.</span></div>
         <div class="balance-usd" id="balance-usd">≈ 0 $</div>
       </div>
+
+      <!-- ЕЖЕДНЕВНЫЙ БОНУС -->
+      <div class="daily-bonus-card">
+        <div>
+          <div class="daily-bonus-text">Ежедневный бонус</div>
+          <div class="daily-bonus-text" id="bonus-streak-text">День 1: <b>250</b> пят.</div>
+        </div>
+        <button class="btn primary" id="daily-bonus-btn" style="padding: 8px 16px; font-size: 14px;">Забрать</button>
+      </div>
+
+      <!-- ГРАФИК -->
+      <div class="card">
+        <div class="section-title">📈 История баланса</div>
+        <div class="chart-container">
+          <canvas id="balanceChart"></canvas>
+        </div>
+      </div>
+
       <div class="card">
         <div class="section-title">Моя карта</div>
         <div id="no-card-block"><p style="color:var(--muted); font-size:14px; margin-bottom:15px;">У вас еще нет карты.</p><button class="btn primary" id="gen-card-btn" type="button">Выпустить карту</button></div>
@@ -288,9 +320,14 @@
     <div id="view-pay" class="view" hidden>
       <div class="card">
         <div class="section-title">Перевод пятоков</div>
+        <div class="tabs" style="margin-bottom: 15px;">
+          <button class="tab active" id="tab-transfer-login" type="button">По логину</button>
+          <button class="tab" id="tab-transfer-card" type="button">По карте</button>
+        </div>
         <form id="transfer-form">
-          <input name="recipient" placeholder="Логин получателя" required maxlength="20">
+          <input name="recipient" id="transfer-recipient" placeholder="Логин получателя" required maxlength="20">
           <input name="amount" type="number" placeholder="Сумма (пятоков)" required min="1" step="1">
+          <input name="comment" type="text" placeholder="Комментарий (необязательно)" maxlength="50">
           <button class="btn primary" type="submit">Перевести</button>
         </form>
       </div>
@@ -336,7 +373,7 @@
     <!-- АДМИН ПАНЕЛЬ -->
     <div id="view-admin" class="view" hidden>
       <div class="card">
-        <div class="section-title">🛡️ Админ-панель (Выдача средств)</div>
+        <div class="section-title">🛡️ Админ-панель (Выдача средств и титулов)</div>
         <div id="admin-user-list"><p class="empty">Загрузка пользователей...</p></div>
       </div>
     </div>
@@ -347,6 +384,7 @@
         <div class="section-title">Мой профиль</div>
         <div class="profile-row"><span class="profile-label">Логин</span><span class="profile-value" id="prof-username">—</span></div>
         <div class="profile-row"><span class="profile-label">Email</span><span class="profile-value" id="prof-email">—</span></div>
+        <div class="profile-row"><span class="profile-label">Титул</span><span class="profile-value" id="prof-title">Нет</span></div>
         <div style="margin-top: 20px;">
           <div class="profile-label" style="margin-bottom: 8px;">Твой аватар</div>
           <div class="avatar-picker" id="avatar-picker"></div>
@@ -379,12 +417,9 @@
     <button class="chat-close" id="chat-close-btn">✖</button>
   </div>
   <div class="chat-content">
-    <!-- Список пользователей -->
     <div id="chat-list-view" class="chat-user-list">
       <p class="empty">Загрузка контактов...</p>
     </div>
-    
-    <!-- Окно переписки -->
     <div id="chat-window" class="chat-window" hidden>
       <div class="chat-window-header">
         <button class="chat-back" id="chat-back-btn">←</button>
@@ -435,7 +470,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import {
   getFirestore, doc, getDoc, setDoc, updateDoc, runTransaction, arrayUnion, arrayRemove,
-  collection, query, where, limit, orderBy, onSnapshot, addDoc, serverTimestamp, getDocs
+  collection, query, where, limit, orderBy, onSnapshot, addDoc, serverTimestamp, getDocs, writeBatch
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
 /* ==== ТВОЙ КОНФИГ FIREBASE ==== */
@@ -480,7 +515,11 @@ const RARITY_NAMES = { common: 'Обычный', rare: 'Редкий', epic: 'Э
 let selectedGiftItem = null;
 let isAdmin = false;
 let currentChatUid = null;
-let unsubMessages = null;
+let unsubMessages = null, unsubUnread = null;
+let currentUserData = null;
+let myChart = null;
+let transferByCard = false;
+let allMyTransactions = [];
 
 function showToast(message, type = 'info') {
   const container = $('#toast-container');
@@ -534,12 +573,27 @@ document.querySelectorAll('.nav-item').forEach(btn => {
 
 document.querySelectorAll('.tab').forEach(tab=>{
   tab.addEventListener('click', ()=>{
+    if (tab.id === 'tab-transfer-login' || tab.id === 'tab-transfer-card') return; // Игнорируем вкладки перевода
     document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
     tab.classList.add('active');
     const isLogin = tab.dataset.tab === 'login';
     $('#login-form').hidden = !isLogin; $('#register-form').hidden = isLogin;
     $('#auth-msg').textContent = '';
   });
+});
+
+// Переключатель перевода по карте/логину
+$('#tab-transfer-login').addEventListener('click', () => {
+  $('#tab-transfer-login').classList.add('active'); $('#tab-transfer-card').classList.remove('active');
+  transferByCard = false;
+  $('#transfer-recipient').placeholder = 'Логин получателя';
+  $('#transfer-recipient').maxLength = 20;
+});
+$('#tab-transfer-card').addEventListener('click', () => {
+  $('#tab-transfer-card').classList.add('active'); $('#tab-transfer-login').classList.remove('active');
+  transferByCard = true;
+  $('#transfer-recipient').placeholder = 'Номер карты (16 цифр)';
+  $('#transfer-recipient').maxLength = 16;
 });
 
 $('#register-form').addEventListener('submit', async e=>{
@@ -561,7 +615,7 @@ $('#register-form').addEventListener('submit', async e=>{
 
     try {
       await updateProfile(cred.user, { displayName: username });
-      await setDoc(doc(db,'users', uid), { username, usernameLower: nameLower, email, balance: START_BALANCE, created: serverTimestamp(), avatar: '🐷', inventory: [], isAdmin: false });
+      await setDoc(doc(db,'users', uid), { username, usernameLower: nameLower, email, balance: START_BALANCE, created: serverTimestamp(), avatar: '🐷', inventory: [], isAdmin: false, title: '' });
       await setDoc(doc(db,'usernames', nameLower), { uid });
     } catch (err) { try { await deleteUser(cred.user); } catch {} throw err; }
     showToast('Аккаунт создан! +1000 пятоков', 'success'); f.reset();
@@ -586,6 +640,7 @@ onAuthStateChanged(auth, async user=>{
   const snap = await getDoc(doc(db,'users', currentUid));
   if(!snap.exists()){ await signOut(auth); return; }
   const data = snap.data();
+  currentUserData = data;
   currentName = data.username;
   isAdmin = data.isAdmin === true;
   
@@ -601,9 +656,9 @@ onAuthStateChanged(auth, async user=>{
 });
 
 function cleanupListeners(){
-  unsubUser?.(); unsubSent?.(); unsubRecv?.(); unsubLeader?.(); unsubAdmin?.();
-  unsubUser = unsubSent = unsubRecv = unsubLeader = unsubAdmin = null;
-  sentTx = []; recvTx = [];
+  unsubUser?.(); unsubSent?.(); unsubRecv?.(); unsubLeader?.(); unsubAdmin?.(); unsubUnread?.();
+  unsubUser = unsubSent = unsubRecv = unsubLeader = unsubAdmin = unsubUnread = null;
+  sentTx = []; recvTx = []; allMyTransactions = [];
   if(unsubMessages) { unsubMessages(); unsubMessages = null; }
 }
 
@@ -611,6 +666,7 @@ function attachListeners(){
   unsubUser = onSnapshot(doc(db,'users', currentUid), snap=>{
     if(!snap.exists()) return;
     const data = snap.data();
+    currentUserData = data;
     currentBalance = data.balance;
     currentInventory = data.inventory || [];
 
@@ -618,6 +674,24 @@ function attachListeners(){
     $('#balance-usd').textContent = '≈ ' + fmtUsd(data.balance);
     $('#avatar').textContent = data.avatar || currentName[0].toUpperCase();
     $('#me').textContent = data.username;
+    
+    // Титул
+    const titleEl = $('#my-title');
+    const profTitleEl = $('#prof-title');
+    if (data.title) {
+      titleEl.textContent = data.title;
+      titleEl.className = 'user-title ' + (data.title === 'Админ' ? 'title-admin' : 'title-boar');
+      titleEl.style.display = 'inline-block';
+      profTitleEl.textContent = data.title;
+      profTitleEl.className = 'profile-value user-title ' + (data.title === 'Админ' ? 'title-admin' : 'title-boar');
+    } else {
+      titleEl.style.display = 'none';
+      profTitleEl.textContent = 'Нет';
+      profTitleEl.className = 'profile-value';
+    }
+
+    // Ежедневный бонус (проверка)
+    updateBonusUI(data);
 
     if (data.card) {
       $('#no-card-block').hidden = true; $('#has-card-block').hidden = false;
@@ -630,8 +704,16 @@ function attachListeners(){
     renderInventory();
   });
 
-  unsubSent = onSnapshot(query(collection(db,'transactions'), where('from','==',currentUid), limit(50)), snap => { sentTx = snap.docs.map(d=>({id:d.id,...d.data()})); renderHistory(); });
-  unsubRecv = onSnapshot(query(collection(db,'transactions'), where('to','==',currentUid), limit(50)), snap => { recvTx = snap.docs.map(d=>({id:d.id,...d.data()})); renderHistory(); });
+  unsubSent = onSnapshot(query(collection(db,'transactions'), where('from','==',currentUid)), snap => { 
+    sentTx = snap.docs.map(d=>({id:d.id,...d.data()})); 
+    renderHistory(); 
+    updateChart();
+  });
+  unsubRecv = onSnapshot(query(collection(db,'transactions'), where('to','==',currentUid)), snap => { 
+    recvTx = snap.docs.map(d=>({id:d.id,...d.data()})); 
+    renderHistory(); 
+    updateChart();
+  });
 
   const qLeader = query(collection(db, 'users'), orderBy('balance', 'desc'), limit(5));
   unsubLeader = onSnapshot(qLeader, snap => {
@@ -640,9 +722,13 @@ function attachListeners(){
     snap.forEach(docSnap => {
       const u = docSnap.data();
       const isMe = docSnap.id === currentUid;
+      let titleHtml = '';
+      if (u.title) {
+        titleHtml = `<span class="user-title ${u.title === 'Админ' ? 'title-admin' : 'title-boar'}">${esc(u.title)}</span>`;
+      }
       const div = document.createElement('div');
       div.className = 'leader-item' + (isMe ? ' leader-me' : '');
-      div.innerHTML = `<div class="leader-rank">${rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : rank}</div><div class="leader-avatar">${u.avatar || '🐷'}</div><div class="leader-name">${esc(u.username)} ${isMe ? '(Вы)' : ''}</div><div class="leader-bal">${fmt(u.balance)}</div>`;
+      div.innerHTML = `<div class="leader-rank">${rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : rank}</div><div class="leader-avatar">${u.avatar || '🐷'}</div><div class="leader-name">${esc(u.username)} ${isMe ? '(Вы)' : ''} ${titleHtml}</div><div class="leader-bal">${fmt(u.balance)}</div>`;
       list.appendChild(div); rank++;
     });
   });
@@ -661,7 +747,12 @@ function attachListeners(){
             <span class="admin-user-name">${esc(u.username)}</span>
             <span class="admin-user-bal">${fmt(u.balance)} пят.</span>
           </div>
-          <div class="admin-controls">
+          <div class="admin-controls" style="flex-wrap: wrap; justify-content: flex-end;">
+            <select class="admin-title-select" onchange="adminSetTitle('${uid}', this.value)">
+              <option value="">Без титула</option>
+              <option value="Админ" ${u.title === 'Админ' ? 'selected' : ''}>Админ</option>
+              <option value="Хряк Админа" ${u.title === 'Хряк Админа' ? 'selected' : ''}>Хряк Админа</option>
+            </select>
             <input type="number" class="admin-input" id="adm-inp-${uid}" placeholder="0" min="1">
             <button class="admin-btn plus" onclick="adminAdd('${uid}', 1)">+</button>
             <button class="admin-btn minus" onclick="adminAdd('${uid}', -1)">-</button>
@@ -671,6 +762,176 @@ function attachListeners(){
       });
     });
   }
+
+  // Слушатель непрочитанных сообщений (показываем красную точку)
+  unsubUnread = onSnapshot(query(collection(db, 'messages'), where('to', '==', currentUid)), snap => {
+    let unreadCount = 0;
+    snap.forEach(doc => { if(!doc.data().read) unreadCount++; });
+    if (unreadCount > 0) $('#chat-badge').hidden = false;
+    else $('#chat-badge').hidden = true;
+  });
+}
+
+// --- ЕЖЕДНЕВНЫЙ БОНУС ---
+function updateBonusUI(data) {
+  const now = Date.now();
+  const lastBonus = data.lastBonusTime?.toMillis() || 0;
+  const diffHours = (now - lastBonus) / (1000 * 60 * 60);
+  let streak = data.bonusStreak || 0;
+  
+  // Если прошло больше 48 часов, серия сбрасывается
+  if (diffHours > 48) streak = 0;
+
+  const btn = $('#daily-bonus-btn');
+  const text = $('#bonus-streak-text');
+
+  let nextReward = streak >= 2 ? 500 : 250;
+  text.innerHTML = `День ${streak + 1}: <b>${nextReward}</b> пят.`;
+
+  if (diffHours < 24) {
+    btn.disabled = true;
+    btn.textContent = 'Уже забрано';
+  } else {
+    btn.disabled = false;
+    btn.textContent = 'Забрать';
+  }
+}
+
+$('#daily-bonus-btn').addEventListener('click', async () => {
+  const now = Date.now();
+  const data = currentUserData;
+  const lastBonus = data.lastBonusTime?.toMillis() || 0;
+  const diffHours = (now - lastBonus) / (1000 * 60 * 60);
+  if (diffHours < 24) return showToast('Бонус уже получен!', 'error');
+
+  let streak = data.bonusStreak || 0;
+  if (diffHours > 48) streak = 0;
+  streak++;
+  const reward = streak >= 3 ? 500 : 250;
+
+  try {
+    await runTransaction(db, async (tx) => {
+      const uRef = doc(db, 'users', currentUid);
+      const uSnap = await tx.get(uRef);
+      const bal = uSnap.data().balance;
+      tx.update(uRef, { 
+        balance: bal + reward,
+        lastBonusTime: serverTimestamp(),
+        bonusStreak: streak
+      });
+    });
+    await addDoc(collection(db, 'transactions'), {
+      from: 'bank', fromName: 'Ежедневный бонус', to: currentUid, toName: currentName,
+      amount: reward, ts: serverTimestamp(), comment: `День ${streak}`
+    });
+    showToast(`Бонус получен! +${reward} пятоков`, 'success');
+  } catch(e) { showToast('Ошибка', 'error'); }
+});
+
+// --- АДМИНКА (Титулы) ---
+window.adminSetTitle = async function(targetUid, title) {
+  try {
+    await updateDoc(doc(db, 'users', targetUid), { title });
+    showToast('Титул обновлен', 'success');
+  } catch(e) { showToast('Ошибка', 'error'); }
+}
+
+window.adminAdd = async function(targetUid, multiplier) {
+  const inp = document.getElementById(`adm-inp-${targetUid}`);
+  const amount = Number(inp.value);
+  if (!Number.isInteger(amount) || amount <= 0) return showToast('Введите сумму больше 0', 'error');
+  
+  try {
+    await runTransaction(db, async (tx) => {
+      const uRef = doc(db, 'users', targetUid);
+      const uSnap = await tx.get(uRef);
+      if (!uSnap.exists()) throw new Error('Пользователь не найден');
+      const currentBal = uSnap.data().balance;
+      const newBal = currentBal + (amount * multiplier);
+      if (newBal < 0) throw new Error('Баланс не может быть отрицательным');
+      tx.update(uRef, { balance: newBal });
+    });
+
+    await addDoc(collection(db, 'transactions'), {
+      from: multiplier > 0 ? 'bank' : targetUid,
+      fromName: multiplier > 0 ? 'Админ (Начисление)' : targetUid,
+      to: multiplier > 0 ? targetUid : 'bank',
+      toName: multiplier > 0 ? targetUid : 'Админ (Списание)',
+      amount, ts: serverTimestamp()
+    });
+    inp.value = '';
+    showToast(`Успешно ${multiplier > 0 ? 'начислено' : 'списано'} ${amount} пятоков`, 'success');
+  } catch(e) { showToast(e.message, 'error'); }
+}
+
+// --- ГРАФИК ---
+function updateChart() {
+  const allTx = [...sentTx, ...recvTx];
+  allTx.sort((a,b)=> (a.ts?.seconds||0) - (b.ts?.seconds||0)); // Сортируем по возрастанию времени
+
+  let current = currentBalance;
+  const labels = ['Сейчас'];
+  const dataPoints = [current];
+
+  // Идем с конца (от текущего момента назад к прошлому)
+  for (let i = allTx.length - 1; i >= 0; i--) {
+    const t = allTx[i];
+    const isIncoming = t.to === currentUid;
+    // Откатываем баланс назад
+    if (isIncoming) {
+      current -= t.amount;
+    } else {
+      current += t.amount;
+    }
+    labels.unshift(t.ts?.toDate ? t.ts.toDate().toLocaleDateString('ru-RU', {month:'short', day:'numeric'}) : '...');
+    dataPoints.unshift(current);
+  }
+
+  // Оставляем последние 10 точек, чтобы график не был перегружен
+  const recentLabels = labels.slice(-10);
+  const recentData = dataPoints.slice(-10);
+
+  if (myChart) {
+    myChart.data.labels = recentLabels;
+    myChart.data.datasets[0].data = recentData;
+    myChart.update();
+    return;
+  }
+
+  const ctx = document.getElementById('balanceChart').getContext('2d');
+  const isLight = document.body.classList.contains('light-theme');
+  const lineColor = isLight ? '#ff6b9d' : '#ff9a76';
+  const textColor = isLight ? '#718096' : '#a99fb8';
+
+  myChart = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: recentLabels,
+      datasets: [{
+        label: 'Баланс',
+        data: recentData,
+        borderColor: lineColor,
+        backgroundColor: 'rgba(255, 107, 157, 0.1)',
+        borderWidth: 2,
+        tension: 0.4,
+        fill: true,
+        pointRadius: 0
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { display: false },
+        y: { 
+          display: true, 
+          grid: { color: 'rgba(255,255,255,0.05)' },
+          ticks: { color: textColor, font: {size: 10} }
+        }
+      }
+    }
+  });
 }
 
 // --- ЧАТ ЛОГИКА ---
@@ -700,7 +961,7 @@ async function loadChatUsers() {
     list.innerHTML = '';
     let count = 0;
     snap.forEach(docSnap => {
-      if(docSnap.id === currentUid) return; // Себя не показываем
+      if(docSnap.id === currentUid) return;
       const u = docSnap.data();
       count++;
       const div = document.createElement('div');
@@ -713,12 +974,10 @@ async function loadChatUsers() {
       list.appendChild(div);
     });
     if(count === 0) list.innerHTML = '<p class="empty">Пока нет других пользователей</p>';
-  } catch(e) {
-    list.innerHTML = '<p class="empty">Ошибка загрузки</p>';
-  }
+  } catch(e) { list.innerHTML = '<p class="empty">Ошибка загрузки</p>'; }
 }
 
-function openChatWindow(uid, name, avatar) {
+async function openChatWindow(uid, name, avatar) {
   currentChatUid = uid;
   $('#chat-list-view').hidden = true;
   $('#chat-window').hidden = false;
@@ -727,12 +986,18 @@ function openChatWindow(uid, name, avatar) {
 
   const chatId = [currentUid, uid].sort().join('_');
 
+  // Помечаем сообщения от этого юзера как прочитанные
+  try {
+    const batch = writeBatch(db);
+    const unreadSnap = await getDocs(query(collection(db, 'messages'), where('to', '==', currentUid), where('from', '==', uid), where('read', '==', false)));
+    unreadSnap.forEach(d => batch.update(d.ref, { read: true }));
+    await batch.commit();
+  } catch(e) { console.log('Ошибка отметки прочтения:', e); }
+
   if(unsubMessages) unsubMessages();
 
-  // Убрали orderBy, чтобы не требовался индекс Firebase
   unsubMessages = onSnapshot(query(collection(db, 'messages'), where('chatId', '==', chatId)), snap => {
     const msgs = snap.docs.map(d => d.data());
-    // Сортируем локально
     msgs.sort((a, b) => (a.ts?.seconds || 0) - (b.ts?.seconds || 0));
     
     const container = $('#chat-messages');
@@ -765,47 +1030,12 @@ $('#chat-form').addEventListener('submit', async e => {
 
   try {
     await addDoc(collection(db, 'messages'), {
-      chatId,
-      from: currentUid,
-      fromName: currentName,
-      to: currentChatUid,
-      text,
-      ts: serverTimestamp()
+      chatId, from: currentUid, fromName: currentName, to: currentChatUid, text, ts: serverTimestamp(), read: false
     });
-  } catch(e) {
-    showToast('Ошибка отправки', 'error');
-  }
+  } catch(e) { showToast('Ошибка отправки', 'error'); }
 });
 
-// --- ВСЕ ОСТАЛЬНЫЕ ФУНКЦИИ ---
-window.adminAdd = async function(targetUid, multiplier) {
-  const inp = document.getElementById(`adm-inp-${targetUid}`);
-  const amount = Number(inp.value);
-  if (!Number.isInteger(amount) || amount <= 0) return showToast('Введите сумму больше 0', 'error');
-  
-  try {
-    await runTransaction(db, async (tx) => {
-      const uRef = doc(db, 'users', targetUid);
-      const uSnap = await tx.get(uRef);
-      if (!uSnap.exists()) throw new Error('Пользователь не найден');
-      const currentBal = uSnap.data().balance;
-      const newBal = currentBal + (amount * multiplier);
-      if (newBal < 0) throw new Error('Баланс не может быть отрицательным');
-      tx.update(uRef, { balance: newBal });
-    });
-
-    await addDoc(collection(db, 'transactions'), {
-      from: multiplier > 0 ? 'bank' : targetUid,
-      fromName: multiplier > 0 ? 'Админ (Начисление)' : targetUid,
-      to: multiplier > 0 ? targetUid : 'bank',
-      toName: multiplier > 0 ? targetUid : 'Админ (Списание)',
-      amount, ts: serverTimestamp()
-    });
-    inp.value = '';
-    showToast(`Успешно ${multiplier > 0 ? 'начислено' : 'списано'} ${amount} пятоков`, 'success');
-  } catch(e) { showToast(e.message, 'error'); }
-}
-
+// --- ИНВЕНТАРЬ ---
 function renderInventory() {
   const grid = $('#inventory-grid');
   if (!currentInventory.length) {
@@ -840,26 +1070,50 @@ function renderHistory(){
     const li = document.createElement('li');
     li.className = 'tx ' + (t.incoming ? 'in' : 'out');
     const date = t.ts?.toDate ? t.ts.toDate().toLocaleString('ru-RU') : 'Только что';
-    li.innerHTML = `<div class="tx-icon">${t.incoming ? '↓' : '↑'}</div><div class="tx-body"><div class="tx-title">${t.incoming ? 'От ' + esc(t.fromName||'?') : 'Для ' + esc(t.toName||'?')}</div><div class="tx-date">${date}</div></div><div class="tx-amount">${t.incoming ? '+' : '−'}${fmt(t.amount)}</div>`;
+    const commentHtml = t.comment ? `<div class="tx-comment">"${esc(t.comment)}"</div>` : '';
+    li.innerHTML = `<div class="tx-icon">${t.incoming ? '↓' : '↑'}</div><div class="tx-body"><div class="tx-title">${t.incoming ? 'От ' + esc(t.fromName||'?') : 'Для ' + esc(t.toName||'?')}</div>${commentHtml}<div class="tx-date">${date}</div></div><div class="tx-amount">${t.incoming ? '+' : '−'}${fmt(t.amount)}</div>`;
     frag.appendChild(li);
   }
   list.appendChild(frag);
 }
 
+// --- ПЕРЕВОД (По логину ИЛИ Карте) ---
 $('#transfer-form').addEventListener('submit', async e=>{
   e.preventDefault();
   const f = e.target, btn = f.querySelector('button');
-  const recipient = f.recipient.value.trim();
+  const recipientInput = f.recipient.value.trim();
   const amount = Number(f.amount.value);
+  const comment = f.comment.value.trim();
   btn.disabled = true;
+
   try {
     if(!Number.isInteger(amount) || amount <= 0) throw new Error('Сумма должна быть > 0');
-    const nameLower = recipient.toLowerCase();
-    if(nameLower === currentName.toLowerCase()) throw new Error('Нельзя перевести себе');
 
-    const nameSnap = await getDoc(doc(db,'usernames', nameLower));
-    if(!nameSnap.exists()) throw new Error('Получатель не найден');
-    const toUid = nameSnap.data().uid;
+    let toUid = null;
+    let toName = null;
+
+    if (transferByCard) {
+      // Ищем по номеру карты
+      const cleanCard = recipientInput.replace(/\s/g, '');
+      if(cleanCard.length !== 16) throw new Error('Номер карты должен быть 16 цифр');
+      
+      const cardSnap = await getDoc(doc(db, 'cards', cleanCard));
+      if(!cardSnap.exists()) throw new Error('Карта не найдена');
+      toUid = cardSnap.data().uid;
+      
+      const userSnap = await getDoc(doc(db, 'users', toUid));
+      toName = userSnap.data().username;
+    } else {
+      // Ищем по логину
+      const nameLower = recipientInput.toLowerCase();
+      if(nameLower === currentName.toLowerCase()) throw new Error('Нельзя перевести себе');
+      const nameSnap = await getDoc(doc(db,'usernames', nameLower));
+      if(!nameSnap.exists()) throw new Error('Получатель не найден');
+      toUid = nameSnap.data().uid;
+      toName = recipientInput;
+    }
+
+    if(toUid === currentUid) throw new Error('Нельзя перевести себе');
 
     await runTransaction(db, async tx=>{
       const fromRef = doc(db,'users', currentUid);
@@ -870,25 +1124,36 @@ $('#transfer-form').addEventListener('submit', async e=>{
       tx.update(toRef,   { balance: toSnap.data().balance + amount });
     });
 
-    await addDoc(collection(db,'transactions'), { from: currentUid, fromName: currentName, to: toUid, toName: recipient, amount, ts: serverTimestamp() });
+    await addDoc(collection(db,'transactions'), { 
+      from: currentUid, fromName: currentName, 
+      to: toUid, toName: toName, 
+      amount, comment: comment || '', ts: serverTimestamp() 
+    });
     showToast('Перевод выполнен ✅', 'success'); f.reset();
   } catch(err){ showToast(err.message, 'error'); } finally { btn.disabled = false; }
 });
 
+// --- ГЕНЕРАЦИЯ КАРТЫ ---
 $('#gen-card-btn').addEventListener('click', async ()=>{
   const btn = $('#gen-card-btn'); btn.disabled = true; btn.textContent = 'Выпускаем...';
   try {
     const genNum = '4444 ' + Math.floor(1000 + Math.random() * 9000) + ' ' + Math.floor(1000 + Math.random() * 9000) + ' ' + Math.floor(1000 + Math.random() * 9000);
+    const cleanNum = genNum.replace(/\s/g, '');
     const genCvv = Math.floor(100 + Math.random() * 900).toString();
     const year = (new Date().getFullYear() + Math.floor(Math.random() * 3) + 1).toString().slice(-2);
     const month = String(Math.floor(Math.random() * 12) + 1).padStart(2, '0');
-    await updateDoc(doc(db, 'users', currentUid), { card: { number: genNum.replace(/\s/g, ''), expiry: `${month}/${year}`, cvv: genCvv } });
+    
+    await updateDoc(doc(db, 'users', currentUid), { card: { number: cleanNum, expiry: `${month}/${year}`, cvv: genCvv } });
+    // Сохраняем в коллекцию cards для быстрого поиска при переводе
+    await setDoc(doc(db, 'cards', cleanNum), { uid: currentUid });
+
     showToast('Карта выпущена! 💳', 'success');
   } catch (err) { showToast('Ошибка', 'error'); btn.disabled = false; btn.textContent = 'Выпустить карту'; }
 });
 
 $('#bank-card').addEventListener('click', () => { document.querySelectorAll('.bank-card .blurred').forEach(el => el.classList.toggle('blurred')); });
 
+// --- ИГРА РУЛЕТКА ---
 $('#game-form').addEventListener('submit', async e => {
   e.preventDefault();
   const f = e.target, btn = f.querySelector('button');
@@ -909,6 +1174,7 @@ $('#game-form').addEventListener('submit', async e => {
   } catch (err) { showToast(err.message, 'error'); } finally { btn.disabled = false; btn.textContent = 'Крутить!'; }
 });
 
+// --- КЕЙСЫ ---
 window.openCase = async function(caseType) {
   const price = caseType === 'basic' ? 500 : 2000;
   if (currentBalance < price) return showToast('Недостаточно пятоков!', 'error');
@@ -1011,7 +1277,6 @@ $('#gift-form').addEventListener('submit', async (e) => {
     await runTransaction(db, async (tx) => {
       const fromRef = doc(db, 'users', currentUid);
       const toRef = doc(db, 'users', toUid);
-      const fromSnap = await tx.get(fromRef); const toSnap = await tx.get(toRef);
       tx.update(fromRef, { inventory: arrayRemove(selectedGiftItem) });
       tx.update(toRef, { inventory: arrayUnion(selectedGiftItem) });
     });
