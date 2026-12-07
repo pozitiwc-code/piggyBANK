@@ -100,17 +100,8 @@
   .skin-neon { --card-bg: linear-gradient(135deg, #0f0c29, #302b63, #24243e); --card-text: #00f3ff; box-shadow: 0 0 20px rgba(0, 243, 255, 0.4); border-color: #00f3ff; }
   .skin-gold { --card-bg: linear-gradient(135deg, #1a1a1a, #4a3b1a, #1a1a1a); --card-text: #ffd700; box-shadow: 0 0 20px rgba(255, 215, 0, 0.4); border-color: #ffd700; }
   .skin-hacker { --card-bg: #000000; --card-text: #00ff00; box-shadow: 0 0 20px rgba(0, 255, 0, 0.4); border-color: #00ff00; font-family: monospace; }
-  
-  /* АНИМЕ СКИН */
-  .skin-anime { 
-    --card-bg: url('https://images.unsplash.com/photo-1578632767115-351597cf2477?q=80&w=600&auto=format&fit=crop') center/cover; 
-    --card-text: #ffffff; 
-    border-color: #ff69b4; 
-    box-shadow: 0 0 20px rgba(255, 105, 180, 0.6); 
-  }
-  .skin-anime .bc-header, .skin-anime .bc-bottom, .skin-anime .bc-number { 
-    text-shadow: 1px 1px 3px rgba(0,0,0,0.9), 0 0 5px rgba(0,0,0,0.5); 
-  }
+  .skin-anime { --card-bg: url('https://images.unsplash.com/photo-1578632767115-351597cf2477?q=80&w=600&auto=format&fit=crop') center/cover; --card-text: #ffffff; border-color: #ff69b4; box-shadow: 0 0 20px rgba(255, 105, 180, 0.6); }
+  .skin-anime .bc-header, .skin-anime .bc-bottom, .skin-anime .bc-number { text-shadow: 1px 1px 3px rgba(0,0,0,0.9), 0 0 5px rgba(0,0,0,0.5); }
 
   .chart-container { height: 150px; width: 100%; margin-top: 10px; }
 
@@ -402,32 +393,8 @@
 
       <div class="card">
         <div class="section-title">🎨 Скины для карты</div>
-        <div class="skin-grid">
-          <div class="skin-card" onclick="buySkin('neon', 5000)">
-            <div class="skin-preview skin-preview-neon"></div>
-            <div class="case-name">Неон</div>
-            <div class="case-price">5 000 пят.</div>
-          </div>
-          <div class="skin-card" onclick="buySkin('gold', 15000)">
-            <div class="skin-preview skin-preview-gold"></div>
-            <div class="case-name">Золото</div>
-            <div class="case-price">15 000 пят.</div>
-          </div>
-          <div class="skin-card" onclick="buySkin('hacker', 30000)">
-            <div class="skin-preview skin-preview-hacker"></div>
-            <div class="case-name">Хакер</div>
-            <div class="case-price">30 000 пят.</div>
-          </div>
-          <div class="skin-card" onclick="buySkin('anime', 50000)">
-            <div class="skin-preview skin-preview-anime"></div>
-            <div class="case-name">Аниме Тян</div>
-            <div class="case-price">50 000 пят.</div>
-          </div>
-          <div class="skin-card" onclick="buySkin('default', 0)">
-            <div class="skin-preview skin-preview-default"></div>
-            <div class="case-name">Стандарт</div>
-            <div class="case-price">Бесплатно</div>
-          </div>
+        <div class="skin-grid" id="skin-grid">
+          <!-- Скины рендерятся в JS -->
         </div>
       </div>
 
@@ -542,7 +509,6 @@
     <div class="user-profile-balance-label">Баланс</div>
     <div class="user-profile-balance" id="up-balance">0</div>
     
-    <!-- Чужая карта -->
     <div id="up-card-container" style="margin: 15px auto 0; max-width: 280px; display: none;">
       <div class="bank-card" id="up-bank-card" style="cursor: default; pointer-events: none;">
         <div class="bc-header"><span>PIGGY BANK</span><span>🐷</span></div>
@@ -719,6 +685,14 @@ const ITEMS_POOL = {
 };
 const RARITY_NAMES = { common: 'Обычный', rare: 'Редкий', epic: 'Эпический', legendary: 'Легендарный' };
 
+const SKINS = [
+  { id: 'default', name: 'Стандарт', price: 0, class: 'skin-preview-default' },
+  { id: 'neon', name: 'Неон', price: 5000, class: 'skin-preview-neon' },
+  { id: 'gold', name: 'Золото', price: 15000, class: 'skin-preview-gold' },
+  { id: 'hacker', name: 'Хакер', price: 30000, class: 'skin-preview-hacker' },
+  { id: 'anime', name: 'Аниме Тян', price: 50000, class: 'skin-preview-anime' }
+];
+
 let selectedGiftItem = null;
 let isAdmin = false;
 let currentChatUid = null;
@@ -821,7 +795,7 @@ $('#register-form').addEventListener('submit', async e=>{
 
     try {
       await updateProfile(cred.user, { displayName: username });
-      await setDoc(doc(db,'users', uid), { username, usernameLower: nameLower, email, balance: START_BALANCE, created: serverTimestamp(), avatar: '🐷', inventory: [], isAdmin: false, title: '', skin: 'default' });
+      await setDoc(doc(db,'users', uid), { username, usernameLower: nameLower, email, balance: START_BALANCE, created: serverTimestamp(), avatar: '🐷', inventory: [], isAdmin: false, title: '', skin: 'default', unlockedSkins: ['default'] });
       await setDoc(doc(db,'usernames', nameLower), { uid });
     } catch (err) { try { await deleteUser(cred.user); } catch {} throw err; }
     showToast('Аккаунт создан! +1000 пятоков', 'success'); f.reset();
@@ -912,6 +886,7 @@ function attachListeners(){
     } else { $('#no-card-block').hidden = false; $('#has-card-block').hidden = true; }
 
     renderInventory();
+    renderSkins();
   });
 
   unsubSent = onSnapshot(query(collection(db,'transactions'), where('from','==',currentUid)), snap => { 
@@ -1024,22 +999,82 @@ function attachListeners(){
   });
 }
 
-// --- ПОКУПКА СКИНА ---
+// --- РЕНДЕР СКИНОВ ---
+function renderSkins() {
+  const grid = $('#skin-grid');
+  if (!grid) return;
+  grid.innerHTML = '';
+  
+  const unlocked = currentUserData?.unlockedSkins || ['default'];
+  const activeSkin = currentUserData?.skin || 'default';
+
+  SKINS.forEach(skin => {
+    const isUnlocked = unlocked.includes(skin.id);
+    const isActive = activeSkin === skin.id;
+    
+    let btnHtml = '';
+    let color = 'var(--gold)';
+    
+    if (isActive) {
+      btnHtml = 'Установлено';
+      color = 'var(--green)';
+    } else if (isUnlocked) {
+      btnHtml = 'Надеть';
+      color = 'var(--blue)';
+    } else {
+      btnHtml = fmt(skin.price) + ' пят.';
+    }
+
+    const div = document.createElement('div');
+    div.className = 'skin-card';
+    div.onclick = () => buySkin(skin.id, skin.price);
+    div.innerHTML = `
+      <div class="skin-preview ${skin.class}"></div>
+      <div class="case-name">${skin.name}</div>
+      <div class="case-price" style="color:${color}">${btnHtml}</div>
+    `;
+    grid.appendChild(div);
+  });
+}
+
+// --- ПОКУПКА / СМЕНА СКИНА ---
 window.buySkin = async function(skinId, price) {
   if (!currentUserData?.card) {
     return showToast('Сначала выпустите карту, чтобы менять её дизайн!', 'error');
   }
-  if (currentUserData?.skin === skinId) return showToast('У вас уже установлен этот скин', 'info');
+  
+  const unlocked = currentUserData?.unlockedSkins || ['default'];
+  
+  if (currentUserData.skin === skinId) return showToast('У вас уже установлен этот скин', 'info');
+
+  // Если скин уже куплен — просто надеваем
+  if (unlocked.includes(skinId)) {
+    try {
+      await updateDoc(doc(db, 'users', currentUid), { skin: skinId });
+      playSound('coin');
+      showToast('Скин успешно надет!', 'success');
+    } catch (e) {
+      showToast('Ошибка', 'error');
+    }
+    return;
+  }
+
+  // Если скина нет — покупаем
   if (currentBalance < price) return showToast('Недостаточно пятоков!', 'error');
 
   try {
     await runTransaction(db, async (tx) => {
       const uRef = doc(db, 'users', currentUid);
       const uSnap = await tx.get(uRef);
-      const bal = uSnap.data().balance;
+      const data = uSnap.data();
+      const bal = data.balance;
       if (bal < price) throw new Error('Недостаточно средств');
       
-      tx.update(uRef, { balance: bal - price, skin: skinId });
+      tx.update(uRef, { 
+        balance: bal - price, 
+        skin: skinId,
+        unlockedSkins: arrayUnion(skinId)
+      });
     });
     
     playSound('win');
