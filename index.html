@@ -6,9 +6,9 @@
 <title>🐷 Piggy Bank</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#ff6b9d">
-<!-- Chart.js и QRCode.js -->
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
 <style>
   :root {
     --pink: #ff6b9d; --pink-2: #ff9a76; --gold: #ffd166;
@@ -22,6 +22,9 @@
     --modal-bg: #1a1226;
     --my-msg-bg: linear-gradient(135deg, var(--pink), var(--pink-2));
     --their-msg-bg: rgba(255,255,255,0.1);
+    
+    --card-bg: linear-gradient(135deg, #2a1b38, #4a2040);
+    --card-text: #ffffff;
   }
   body.light-theme {
     --text: #2d3748; --muted: #718096;
@@ -84,14 +87,19 @@
   .daily-bonus-text b { color: var(--gold); font-size: 16px; }
 
   .bank-card-container { perspective: 1000px; margin-bottom: 10px; }
-  .bank-card {background: linear-gradient(135deg, #2a1b38, #4a2040);border-radius: 16px; padding: 20px; color: #fff; position: relative; overflow: hidden;border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 10px 30px -10px rgba(0,0,0,0.5);cursor: pointer; transition: transform 0.1s;}
+  .bank-card {background: var(--card-bg); border-radius: 16px; padding: 20px; color: var(--card-text); position: relative; overflow: hidden;border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 10px 30px -10px rgba(0,0,0,0.5);cursor: pointer; transition: transform 0.1s, background 0.3s;}
   .bc-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; font-weight: 700; font-size: 16px; letter-spacing: 1px; }
   .bc-number { font-size: 22px; letter-spacing: 2px; font-family: monospace; margin-bottom: 20px; display: flex; justify-content: space-between; transition: filter 0.3s; }
   .bc-bottom { display: flex; justify-content: space-between; align-items: flex-end; }
-  .bc-label { font-size: 9px; color: #a99fb8; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 3px; }
+  .bc-label { font-size: 9px; color: rgba(255,255,255,0.7); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 3px; }
   .bc-value { font-size: 14px; text-transform: uppercase; font-weight: 600; letter-spacing: 1px; transition: filter 0.3s; }
   .bc-number.blurred, .bc-value.blurred { filter: blur(5px); }
   .bank-card:hover .bc-number.blurred, .bank-card:hover .bc-value.blurred { filter: blur(0); }
+
+  /* Скины для карт */
+  .skin-neon { --card-bg: linear-gradient(135deg, #0f0c29, #302b63, #24243e); --card-text: #00f3ff; box-shadow: 0 0 20px rgba(0, 243, 255, 0.4); border-color: #00f3ff; }
+  .skin-gold { --card-bg: linear-gradient(135deg, #1a1a1a, #4a3b1a, #1a1a1a); --card-text: #ffd700; box-shadow: 0 0 20px rgba(255, 215, 0, 0.4); border-color: #ffd700; }
+  .skin-hacker { --card-bg: #000000; --card-text: #00ff00; box-shadow: 0 0 20px rgba(0, 255, 0, 0.4); border-color: #00ff00; font-family: monospace; }
 
   .chart-container { height: 150px; width: 100%; margin-top: 10px; }
 
@@ -137,12 +145,18 @@
   input:checked + .slider { background-color: var(--pink); }
   input:checked + .slider:before { transform: translateX(20px); background-color: #fff; }
 
-  .case-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .case-card { background: var(--input-bg); border: 1px solid var(--border); border-radius: 12px; padding: 15px; text-align: center; cursor: pointer; transition: .2s; }
-  .case-card:hover { border-color: var(--gold); transform: translateY(-2px); }
+  .case-grid, .skin-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .case-card, .skin-card { background: var(--input-bg); border: 1px solid var(--border); border-radius: 12px; padding: 15px; text-align: center; cursor: pointer; transition: .2s; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .case-card:hover, .skin-card:hover { border-color: var(--gold); transform: translateY(-2px); }
   .case-icon { font-size: 40px; margin-bottom: 10px; }
   .case-name { font-weight: 700; font-size: 14px; margin-bottom: 4px; }
   .case-price { color: var(--gold); font-size: 13px; font-weight: 600; }
+  
+  .skin-preview { width: 100%; height: 60px; border-radius: 8px; margin-bottom: 10px; border: 1px solid var(--border); }
+  .skin-preview-default { background: linear-gradient(135deg, #2a1b38, #4a2040); }
+  .skin-preview-neon { background: linear-gradient(135deg, #0f0c29, #302b63); border-color: #00f3ff; box-shadow: 0 0 10px rgba(0,243,255,0.5); }
+  .skin-preview-gold { background: linear-gradient(135deg, #1a1a1a, #4a3b1a); border-color: #ffd700; box-shadow: 0 0 10px rgba(255,215,0,0.5); }
+  .skin-preview-hacker { background: #000; border-color: #00ff00; box-shadow: 0 0 10px rgba(0,255,0,0.5); }
 
   .inventory-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 10px; }
   .inv-item { background: var(--input-bg); border: 1px solid var(--border); border-radius: 12px; padding: 12px; text-align: center; display: flex; flex-direction: column; align-items: center; position: relative; }
@@ -222,7 +236,6 @@
   .user-profile-balance { font-size: 32px; font-weight: 800; color: var(--gold); margin: 10px 0; }
   .user-profile-balance-label { font-size: 12px; color: var(--muted); text-transform: uppercase; }
 
-  /* QR-код */
   #qrcode-container { background: white; padding: 15px; border-radius: 12px; display: inline-block; margin-top: 15px; }
 
   .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--nav-bg); backdrop-filter: blur(20px); border-top: 1px solid var(--border); display: flex; justify-content: center; padding: 10px 0 calc(10px + env(safe-area-inset-bottom)); z-index: 100; }
@@ -374,6 +387,33 @@
           </div>
         </div>
       </div>
+
+      <div class="card">
+        <div class="section-title">🎨 Скины для карты</div>
+        <div class="skin-grid">
+          <div class="skin-card" onclick="buySkin('neon', 5000)">
+            <div class="skin-preview skin-preview-neon"></div>
+            <div class="case-name">Неон</div>
+            <div class="case-price">5 000 пят.</div>
+          </div>
+          <div class="skin-card" onclick="buySkin('gold', 15000)">
+            <div class="skin-preview skin-preview-gold"></div>
+            <div class="case-name">Золото</div>
+            <div class="case-price">15 000 пят.</div>
+          </div>
+          <div class="skin-card" onclick="buySkin('hacker', 30000)">
+            <div class="skin-preview skin-preview-hacker"></div>
+            <div class="case-name">Хакер</div>
+            <div class="case-price">30 000 пят.</div>
+          </div>
+          <div class="skin-card" onclick="buySkin('default', 0)">
+            <div class="skin-preview skin-preview-default"></div>
+            <div class="case-name">Стандарт</div>
+            <div class="case-price">Бесплатно</div>
+          </div>
+        </div>
+      </div>
+
       <div class="card">
         <div class="section-title">🎒 Мой инвентарь</div>
         <div class="inventory-grid" id="inventory-grid">
@@ -403,7 +443,7 @@
           <span class="profile-label">Светлая тема</span>
           <div class="switch"><input type="checkbox" id="theme-checkbox"><span class="slider"></span></div>
         </label>
-        <button class="btn primary" id="install-pwa-btn" style="margin-top: 15px; background: linear-gradient(135deg, #60a5fa, #a855f7); display: none;">📲 Установить приложение</button>
+        <button class="btn primary" id="install-pwa-btn" style="margin-top: 15px; background: linear-gradient(135deg, #60a5fa, #a855f7);">📲 Установить приложение</button>
         <button class="btn btn-logout" id="logout-btn" type="button">Выйти из аккаунта</button>
       </div>
     </div>
@@ -413,11 +453,23 @@
     <div class="nav-container">
       <button class="nav-item active" data-view="main"><span class="nav-icon">🏠</span><span>Главный</span></button>
       <button class="nav-item" data-view="pay"><span class="nav-icon">💸</span><span>Платежи</span></button>
-      <button class="nav-item" data-view="cases"><span class="nav-icon">🎁</span><span>Кейсы</span></button>
+      <button class="nav-item" data-view="cases"><span class="nav-icon">🛍️</span><span>Магазин</span></button>
       <button class="nav-item" data-view="admin" id="nav-admin" hidden><span class="nav-icon">🛡️</span><span>Админ</span></button>
       <button class="nav-item" data-view="profile"><span class="nav-icon">👤</span><span>Профиль</span></button>
     </div>
   </nav>
+</div>
+
+<!-- МОДАЛКА УСТАНОВКИ -->
+<div id="install-modal" class="custom-modal-overlay" hidden onclick="if(event.target===this)this.hidden=true">
+  <div class="custom-modal" style="text-align: center;">
+    <span class="modal-icon">📱</span>
+    <h3>Установка приложения</h3>
+    <p id="install-instruction">Нажмите на кнопку ниже, чтобы установить приложение.</p>
+    <div class="modal-actions">
+      <button class="btn secondary" style="width: 100%;" onclick="document.getElementById('install-modal').hidden=true">Закрыть</button>
+    </div>
+  </div>
 </div>
 
 <!-- ОКНО УВЕДОМЛЕНИЙ -->
@@ -462,7 +514,7 @@
 <!-- МОДАЛКА ПРОФИЛЯ ПОЛЬЗОВАТЕЛЯ -->
 <div id="user-profile-modal" class="custom-modal-overlay" hidden onclick="if(event.target===this)this.hidden=true">
   <div class="custom-modal" style="text-align: center; position: relative;">
-    <button class="chat-close" style="position: absolute; top: 10px; right: 10px;" onclick="document.getElementById('user-profile-modal').hidden=true">✖</button>
+    <button class="chat-close" style="position: absolute; top: 10px; right: 10px; z-index: 10;" onclick="document.getElementById('user-profile-modal').hidden=true">✖</button>
     <div class="user-profile-header">
       <div class="user-profile-avatar" id="up-avatar">🐷</div>
       <div class="user-profile-name">
@@ -473,6 +525,18 @@
     <div class="user-profile-balance-label">Баланс</div>
     <div class="user-profile-balance" id="up-balance">0</div>
     
+    <!-- Чужая карта -->
+    <div id="up-card-container" style="margin: 15px auto 0; max-width: 280px; display: none;">
+      <div class="bank-card" id="up-bank-card" style="cursor: default; pointer-events: none;">
+        <div class="bc-header"><span>PIGGY BANK</span><span>🐷</span></div>
+        <div class="bc-number" id="up-bc-number">**** **** **** ****</div>
+        <div class="bc-bottom">
+          <div><div class="bc-label">Card Holder</div><div class="bc-value" id="up-bc-holder">USERNAME</div></div>
+          <div><div class="bc-label">CVV</div><div class="bc-value">***</div></div>
+        </div>
+      </div>
+    </div>
+
     <div style="display: flex; gap: 10px; margin-top: 20px;">
       <button class="btn secondary" style="flex: 1;" onclick="document.getElementById('user-profile-modal').hidden=true">Закрыть</button>
       <button class="btn primary" style="flex: 1;" id="up-msg-btn">Написать</button>
@@ -557,17 +621,61 @@ const installBtn = document.getElementById('install-pwa-btn');
 window.addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault();
   deferredPrompt = e;
-  installBtn.style.display = 'flex';
 });
 
 installBtn.addEventListener('click', async () => {
   if (deferredPrompt) {
     deferredPrompt.prompt();
     const { outcome } = await deferredPrompt.userChoice;
-    if (outcome === 'accepted') installBtn.style.display = 'none';
+    if (outcome === 'accepted') showToast('Приложение установлено!', 'success');
     deferredPrompt = null;
+  } else {
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+    const instruction = isIOS 
+      ? 'В Safari нажмите кнопку «Поделиться» (квадрат со стрелкой вверх) и выберите «На экран "Домой"».'
+      : 'В вашем браузере нет авто-установки. В меню браузера (три точки) выберите «Установить приложение» или «Добавить на главный экран».';
+    document.getElementById('install-instruction').textContent = instruction;
+    document.getElementById('install-modal').hidden = false;
   }
 });
+
+// --- ЗВУКИ ---
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+function playSound(type) {
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  
+  if (type === 'coin') {
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(800, audioCtx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(1200, audioCtx.currentTime + 0.1);
+    gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+    osc.start(); osc.stop(audioCtx.currentTime + 0.3);
+  } else if (type === 'win') {
+    [400, 600, 800, 1200].forEach((freq, i) => {
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.type = 'triangle';
+      o.frequency.value = freq;
+      o.connect(g); g.connect(audioCtx.destination);
+      g.gain.setValueAtTime(0, audioCtx.currentTime + i*0.1);
+      g.gain.linearRampToValueAtTime(0.2, audioCtx.currentTime + i*0.1 + 0.05);
+      g.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + i*0.1 + 0.3);
+      o.start(audioCtx.currentTime + i*0.1); o.stop(audioCtx.currentTime + i*0.1 + 0.3);
+    });
+  } else if (type === 'lose') {
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(300, audioCtx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(100, audioCtx.currentTime + 0.4);
+    gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.5);
+    osc.start(); osc.stop(audioCtx.currentTime + 0.5);
+  }
+}
 
 // --- ОСТАЛЬНАЯ ЛОГИКА ---
 const RATE = 1000;
@@ -696,7 +804,7 @@ $('#register-form').addEventListener('submit', async e=>{
 
     try {
       await updateProfile(cred.user, { displayName: username });
-      await setDoc(doc(db,'users', uid), { username, usernameLower: nameLower, email, balance: START_BALANCE, created: serverTimestamp(), avatar: '🐷', inventory: [], isAdmin: false, title: '' });
+      await setDoc(doc(db,'users', uid), { username, usernameLower: nameLower, email, balance: START_BALANCE, created: serverTimestamp(), avatar: '🐷', inventory: [], isAdmin: false, title: '', skin: 'default' });
       await setDoc(doc(db,'usernames', nameLower), { uid });
     } catch (err) { try { await deleteUser(cred.user); } catch {} throw err; }
     showToast('Аккаунт создан! +1000 пятоков', 'success'); f.reset();
@@ -772,6 +880,12 @@ function attachListeners(){
 
     updateBonusUI(data);
 
+    const cardEl = $('#bank-card');
+    cardEl.className = 'bank-card';
+    if (data.skin && data.skin !== 'default') {
+      cardEl.classList.add('skin-' + data.skin);
+    }
+
     if (data.card) {
       $('#no-card-block').hidden = true; $('#has-card-block').hidden = false;
       $('#bc-number').textContent = data.card.number.replace(/(\d{4})/g, '$1 ').trim();
@@ -792,6 +906,9 @@ function attachListeners(){
     recvTx = snap.docs.map(d=>({id:d.id,...d.data()})); 
     renderHistory(); 
     updateChart();
+    if(snap.docChanges().some(change => change.type === 'added' && change.doc.data().from !== currentUid)) {
+      playSound('coin');
+    }
   });
 
   const qLeader = query(collection(db, 'users'), orderBy('balance', 'desc'), limit(5));
@@ -890,12 +1007,34 @@ function attachListeners(){
   });
 }
 
+// --- ПОКУПКА СКИНА ---
+window.buySkin = async function(skinId, price) {
+  if (currentUserData?.skin === skinId) return showToast('У вас уже установлен этот скин', 'info');
+  if (currentBalance < price) return showToast('Недостаточно пятоков!', 'error');
+
+  try {
+    await runTransaction(db, async (tx) => {
+      const uRef = doc(db, 'users', currentUid);
+      const uSnap = await tx.get(uRef);
+      const bal = uSnap.data().balance;
+      if (bal < price) throw new Error('Недостаточно средств');
+      
+      tx.update(uRef, { balance: bal - price, skin: skinId });
+    });
+    
+    playSound('win');
+    showToast('Скин успешно куплен и установлен!', 'success');
+  } catch (e) {
+    showToast(e.message, 'error');
+  }
+}
+
 // --- QR-КОД ---
 $('#show-qr-btn').addEventListener('click', () => {
   if (!currentUserData?.card) return;
   const cardNum = currentUserData.card.number;
   
-  $('#qrcode').innerHTML = ''; // Очищаем старое
+  $('#qrcode').innerHTML = '';
   new QRCode(document.getElementById("qrcode"), {
     text: cardNum,
     width: 200,
@@ -921,6 +1060,7 @@ window.openUserProfile = async function(uid) {
   $('#up-name').textContent = 'Загрузка...';
   $('#up-balance').textContent = '...';
   $('#up-title').style.display = 'none';
+  $('#up-card-container').style.display = 'none'; // Прячем карту до загрузки
 
   try {
     const snap = await getDoc(doc(db, 'users', uid));
@@ -938,6 +1078,22 @@ window.openUserProfile = async function(uid) {
       titleEl.style.display = 'inline-block';
     } else {
       titleEl.style.display = 'none';
+    }
+
+    // Отрисовка карты
+    const cardContainer = $('#up-card-container');
+    const upCardEl = $('#up-bank-card');
+    if (u.card) {
+      cardContainer.style.display = 'block';
+      upCardEl.className = 'bank-card'; // Сброс
+      if (u.skin && u.skin !== 'default') upCardEl.classList.add('skin-' + u.skin);
+      
+      // Маскируем номер (оставляем только последние 4 цифры)
+      const maskedNum = '**** **** **** ' + u.card.number.slice(-4);
+      $('#up-bc-number').textContent = maskedNum;
+      $('#up-bc-holder').textContent = u.username.toUpperCase();
+    } else {
+      cardContainer.style.display = 'none';
     }
 
     const msgBtn = $('#up-msg-btn');
@@ -1005,6 +1161,7 @@ $('#daily-bonus-btn').addEventListener('click', async () => {
       from: 'bank', fromName: 'Ежедневный бонус', to: currentUid, toName: currentName,
       amount: reward, ts: serverTimestamp(), comment: `День ${streak}`
     });
+    playSound('coin');
     showToast(`Бонус получен! +${reward} пятоков`, 'success');
   } catch(e) { showToast('Ошибка', 'error'); }
 });
@@ -1314,6 +1471,7 @@ $('#transfer-form').addEventListener('submit', async e=>{
       toUid: toUid, text: `Вам перевели ${amount} пятоков от ${currentName}${comment ? '. Комментарий: "'+comment+'"' : ''}`, icon: '💰', read: false, ts: serverTimestamp()
     });
 
+    playSound('coin');
     showToast('Перевод выполнен ✅', 'success'); f.reset();
   } catch(err){ showToast(err.message, 'error'); } finally { btn.disabled = false; }
 });
@@ -1330,6 +1488,7 @@ $('#gen-card-btn').addEventListener('click', async ()=>{
     await updateDoc(doc(db, 'users', currentUid), { card: { number: cleanNum, expiry: `${month}/${year}`, cvv: genCvv } });
     await setDoc(doc(db, 'cards', cleanNum), { uid: currentUid });
 
+    playSound('win');
     showToast('Карта выпущена! 💳', 'success');
   } catch (err) { showToast('Ошибка', 'error'); btn.disabled = false; btn.textContent = 'Выпустить карту'; }
 });
@@ -1356,7 +1515,14 @@ $('#game-form').addEventListener('submit', async e => {
       toUid: currentUid, text: win ? `Вы выиграли ${bet} пятоков в рулетке!` : `Вы проиграли ${bet} пятоков в рулетке.`, icon: win ? '🎉' : '😢', read: false, ts: serverTimestamp()
     });
 
-    if (win) showToast(`🎉 Победа! +${bet} пятоков!`, 'success'); else showToast(`😢 Увы, -${bet} пятоков.`, 'error');
+    if (win) {
+      playSound('win');
+      confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
+      showToast(`🎉 Победа! +${bet} пятоков!`, 'success');
+    } else {
+      playSound('lose');
+      showToast(`😢 Увы, -${bet} пятоков.`, 'error');
+    }
     f.reset();
   } catch (err) { showToast(err.message, 'error'); } finally { btn.disabled = false; btn.textContent = 'Крутить!'; }
 });
@@ -1407,6 +1573,10 @@ window.openCase = async function(caseType) {
       $('#res-rarity').textContent = RARITY_NAMES[droppedItem.rarity];
       $('#res-rarity').className = 'inv-rarity rarity-' + droppedItem.rarity;
       resEl.hidden = false;
+
+      playSound('win');
+      confetti({ particleCount: 150, spread: 90, origin: { y: 0.6 } });
+
     } catch (err) {
       closeCaseModal();
       showToast(err.message, 'error');
@@ -1426,6 +1596,7 @@ window.sellItem = async function(index) {
       const bal = uSnap.data().balance;
       tx.update(uRef, { balance: bal + item.value, inventory: arrayRemove(item) });
     });
+    playSound('coin');
     showToast(`Вы продали ${item.name} за ${item.value} пятоков!`, 'success');
   } catch(e) { showToast('Ошибка при продаже', 'error'); }
 }
@@ -1480,6 +1651,7 @@ $('#gift-form').addEventListener('submit', async (e) => {
       toUid: toUid, text: `Вам подарили предмет: ${selectedGiftItem.name} от ${currentName}`, icon: '🎁', read: false, ts: serverTimestamp()
     });
 
+    playSound('coin');
     showToast(`Вы подарили ${selectedGiftItem.name} пользователю ${recipientName}!`, 'success');
     closeGiftModal();
   } catch(err) { showToast(err.message || 'Ошибка при дарении', 'error'); } finally { btn.disabled = false; btn.textContent = 'Подарить'; }
