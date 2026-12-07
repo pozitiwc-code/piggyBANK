@@ -680,10 +680,10 @@ function attachListeners(){
     const profTitleEl = $('#prof-title');
     if (data.title) {
       titleEl.textContent = data.title;
-      titleEl.className = 'user-title ' + (data.title === 'Админ' ? 'title-admin' : 'title-boar');
+      titleEl.className = 'user-title ' + (data.title === 'БОСС' ? 'title-admin' : 'title-boar');
       titleEl.style.display = 'inline-block';
       profTitleEl.textContent = data.title;
-      profTitleEl.className = 'profile-value user-title ' + (data.title === 'Админ' ? 'title-admin' : 'title-boar');
+      profTitleEl.className = 'profile-value user-title ' + (data.title === 'БОСС' ? 'title-admin' : 'title-boar');
     } else {
       titleEl.style.display = 'none';
       profTitleEl.textContent = 'Нет';
@@ -724,7 +724,7 @@ function attachListeners(){
       const isMe = docSnap.id === currentUid;
       let titleHtml = '';
       if (u.title) {
-        titleHtml = `<span class="user-title ${u.title === 'Админ' ? 'title-admin' : 'title-boar'}">${esc(u.title)}</span>`;
+        titleHtml = `<span class="user-title ${u.title === 'БОСС' ? 'title-admin' : 'title-boar'}">${esc(u.title)}</span>`;
       }
       const div = document.createElement('div');
       div.className = 'leader-item' + (isMe ? ' leader-me' : '');
@@ -750,7 +750,7 @@ function attachListeners(){
           <div class="admin-controls" style="flex-wrap: wrap; justify-content: flex-end;">
             <select class="admin-title-select" onchange="adminSetTitle('${uid}', this.value)">
               <option value="">Без титула</option>
-              <option value="Админ" ${u.title === 'Админ' ? 'selected' : ''}>Админ</option>
+              <option value="БОСС" ${u.title === 'БОСС' ? 'selected' : ''}>БОСС</option>
               <option value="Хряк Админа" ${u.title === 'Хряк Админа' ? 'selected' : ''}>Хряк Админа</option>
             </select>
             <input type="number" class="admin-input" id="adm-inp-${uid}" placeholder="0" min="1">
